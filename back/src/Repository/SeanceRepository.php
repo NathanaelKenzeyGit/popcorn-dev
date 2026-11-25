@@ -16,28 +16,19 @@ class SeanceRepository extends ServiceEntityRepository
         parent::__construct($registry, Seance::class);
     }
 
-//    /**
-//     * @return Seance[] Returns an array of Seance objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('s')
-//            ->andWhere('s.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('s.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?Seance
-//    {
-//        return $this->createQueryBuilder('s')
-//            ->andWhere('s.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    public function  findSeancesDeLaSemaine(\DateTimeImmutable $debut): array
+    {
+        return $this->createQueryBuilder('s')
+            ->addSelect('f', 'sa', 'g')
+            ->join('s.film', 'f')
+            ->join('s.salle', 'sa')
+            ->leftJoin('f.genres', 'g')
+            ->andWhere('s.dateHeureDebut >= :debut')
+            ->andWhere('s.dateHeureDebut < :fin')
+            ->setParameter('debut', $debut)
+            ->setParameter('fin', $debut->modify('+7 days'))
+            ->orderBy('s.dateHeureDebut', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }

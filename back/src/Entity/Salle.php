@@ -48,4 +48,12 @@ class Salle
 
         return $this;
     }
+    public function enTableau(): array
+    {
+        return [
+            'id' => $this->id,
+            'nom' => $this->nom,
+            'capacite' => $this->capacite,
+        ];
+    }
 }

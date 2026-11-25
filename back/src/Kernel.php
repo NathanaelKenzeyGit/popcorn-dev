@@ -16,4 +16,10 @@ class Kernel extends BaseKernel
     {
         return ['prod', 'dev', 'test'];
     }
+    public function boot(): void
+    {
+        // ! Les horaires du cinéma sont ceux de Paris, quel que soit le réglage du serveur
+        date_default_timezone_set('Europe/Paris');
+        parent::boot();
+    }
 }

@@ -182,4 +182,22 @@ class Film
 
         return $this;
     }
+    public function enTableau(): array
+    {
+        $genres = [];
+        foreach ($this->genres as $genre) {
+            $genres[] = $genre->getLibelle();
+        }
+
+        return [
+            'id' => $this->id,
+            'titre' => $this->titre,
+            'synopsis' => $this->synopsis,
+            'duree' => $this->duree,
+            'dateSortie' => $this->dateSortie->format('Y-m-d'),
+            'realisateur' => $this->realisateur,
+            'affiche' => $this->affiche,
+            'genres' => $genres,
+        ];
+    }
 }

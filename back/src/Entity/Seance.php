@@ -87,4 +87,15 @@ class Seance
 
         return $this;
     }
+
+    public function enTableau(): array
+    {
+        return [
+            'id' => $this->id,
+            'dateHeureDebut' => $this->dateHeureDebut->format(\DATE_ATOM),
+            'version' => $this->version,
+            'film' => $this->film->enTableau(),
+            'salle' => $this->salle->enTableau(),
+        ];
+    }
 }
