@@ -1,31 +1,22 @@
-import { useEffect, useState } from "react";
-
+import { Route, Routes } from "react-router";
+import Accueil from "./pages/Accueil";
+import FicheFilm from "./pages/FicheFilm";
+import InfosPratiques from "./pages/InfosPratiques";
+import Programmation from "./pages/Programmation";
+import TousLesFilms from "./pages/TousLesFilms";
+import Contact from "./pages/Contact";
 function App() {
-    const [message, setMessage] = useState<string | null>(null);
-    const [erreur, setErreur] = useState(false);
-
-    useEffect(() => {
-        fetch("/api/ping")
-            .then((reponse) => {
-                if (!reponse.ok) throw new Error("Erreur " + reponse.status);
-                return reponse.json();
-            })
-            .then((donnees: { message: string }) => setMessage(donnees.message))
-            .catch(() => setErreur(true));
-    }, []);
-
-    if (erreur) {
-        return <p role="alert">L'API ne répond pas.</p>;
-    }
-
-    if (message === null) {
-        return <p>Chargement…</p>;
-    }
-
     return (
         <main>
-            <h1>Popcorn</h1>
-            <p>{message}</p>
+            <Routes>
+                <Route index element={<Accueil />} />
+                <Route path="films/:id" element={<FicheFilm />} />
+                <Route path="infos-pratiques" element={<InfosPratiques />} />
+                <Route path="programmation" element={<Programmation />} />
+                <Route path="tous-les-films" element={<TousLesFilms />} />
+                <Route path="contact" element={<Contact />} />
+                <Route path="*" element={<p>Page introuvable</p>} />
+            </Routes>
         </main>
     );
 }
