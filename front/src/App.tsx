@@ -6,12 +6,12 @@ import Programmation from "./pages/Programmation";
 import TousLesFilms from "./pages/TousLesFilms";
 import Contact from "./pages/Contact";
 import Navbar from "./components/Navbar";
-import PiedDePage from "./components/Footer";
+import Footer from "./components/Footer";
 function App() {
     return (
         <div className="flex flex-col min-h-screen">
             <Navbar />
-            <main>
+            <main className="grow">
                 <Routes>
                     <Route index element={<Accueil />} />
                     <Route path="films/:id" element={<FicheFilm />} />
@@ -22,7 +22,7 @@ function App() {
                     <Route path="*" element={<p>Page introuvable</p>} />
                 </Routes>
             </main>
-            <PiedDePage />
+            <Footer />
         </div>
     );
 }

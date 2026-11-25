@@ -1,13 +1,26 @@
+import CarteFilm from "../components/CarteFilm";
 import Hero from "../components/Hero";
+import { films } from "../donnees";
 
 function Accueil() {
     return (
-        <Hero
-            titre="Popcorn"
-            texte="Le cinéma indépendant du quartier : deux salles, des films choisis."
-            lien="/programmation"
-            libelleLien="Voir la programmation"
-        />
+        <>
+            <Hero
+                titre="Popcorn"
+                texte="Le cinéma indépendant du quartier : deux salles, des films choisis."
+                lien="/programmation"
+                libelleLien="Voir la programmation"
+            />
+
+            <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
+                <h2 className="titre-section">À l'affiche</h2>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {films.map((film) => (
+                        <CarteFilm key={film.id} film={film} />
+                    ))}
+                </div>
+            </section>
+        </>
     );
 }
 export default Accueil;
