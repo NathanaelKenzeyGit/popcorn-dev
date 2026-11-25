@@ -3,13 +3,14 @@ import type { Film } from "../types";
 
 type CarteFilmProps = {
     film: Film;
+    Titre?: "h2" | "h3";
 };
 
-function CarteFilm({ film }: CarteFilmProps) {
+function CarteFilm({ film, Titre = "h3" }: CarteFilmProps) {
     return (
         <article className="card card-border bg-base-100">
             <div className="card-body">
-                <h3 className="card-title">{film.titre}</h3>
+                <Titre className="h3">{film.titre}</Titre>
                 <p className="text-base-content/70">
                     {film.realisateur}, {film.duree} min
                 </p>

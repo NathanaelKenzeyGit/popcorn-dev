@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { salles, tarifs } from "../donnees";
+import TitreOnglet from "../components/TitreOnglet";
 
 const formatPrix = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 
@@ -13,7 +14,8 @@ const rubriques = [
 
 function InfosPratiques() {
     return (
-        <div className="mx-auto flex max-w-6xl flex-col gap-12 px-6 py-12">
+        <div className="mx-auto flex max-w-2xl flex-col gap-12 px-6 py-12">
+            <TitreOnglet titre="Infos pratiques" />
             <h1 className="titre-page">Infos pratiques</h1>
 
             <nav aria-label="Dans cette page">

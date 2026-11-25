@@ -32,27 +32,32 @@ function Navbar() {
                 </ul>
 
                 {/* Mobile */}
-                <div className="dropdown dropdown-end lg:hidden">
-                    <div tabIndex={0} role="button" className="btn btn-ghost">
-                        Menu
-                    </div>
-                    <ul
-                        tabIndex={-1}
-                        className="menu dropdown-content bg-base-200 rounded-box z-1 mt-3 w-max p-2 shadow"
-                    >
-                        {liens.map((lien) => (
-                            <li key={lien.adresse}>
-                                <NavLink
-                                    to={lien.adresse}
-                                    className={classeDuLien}
-                                    onClick={(evenement) => evenement.currentTarget.blur()}
-                                >
-                                    {lien.libelle}
-                                </NavLink>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
+                <button
+                    type="button"
+                    popoverTarget="menu-mobile"
+                    className="btn btn-ghost lg:hidden"
+                    style={{ anchorName: "--menu-mobile" }}
+                >
+                    Menu
+                </button>
+                <ul
+                    id="menu-mobile"
+                    popover="auto"
+                    className="dropdown dropdown-end menu bg-base-200 rounded-box mt-3 w-max p-2 shadow lg:hidden"
+                    style={{ positionAnchor: "--menu-mobile" }}
+                >
+                    {liens.map((lien) => (
+                        <li key={lien.adresse}>
+                            <NavLink
+                                to={lien.adresse}
+                                className={classeDuLien}
+                                onClick={() => document.getElementById("menu-mobile")?.hidePopover()}
+                            >
+                                {lien.libelle}
+                            </NavLink>
+                        </li>
+                    ))}
+                </ul>
             </nav>
         </header>
     );
