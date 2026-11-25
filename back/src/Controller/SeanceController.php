@@ -13,7 +13,7 @@ class SeanceController extends AbstractController
     #[Route('/api/seances', methods: ['GET'])]
     public function semaine(Request $request, SeanceRepository $seanceRepository): JsonResponse
     {
-        // ?debut=2026-11-30 ; sans paramètre, la semaine part d'aujourd'hui
+        // ? debut=2026-11-30 ; sans paramètre, la semaine part d'aujourd'hui
         $texte = $request->query->getString('debut', date('Y-m-d'));
         $debut = \DateTimeImmutable::createFromFormat('!Y-m-d', $texte);
         if ($debut === false || $debut->format('Y-m-d') !== $texte) {
