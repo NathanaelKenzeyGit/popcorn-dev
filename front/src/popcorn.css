@@ -1,0 +1,315 @@
+/* 1. Les polices, servies par le projet (licence SIL OFL 1.1), sans Google Fonts. */
+@import "@fontsource-variable/sofia-sans";
+@import "@fontsource-variable/sofia-sans-extra-condensed";
+
+/* 2. Le thème daisyUI : les couleurs et les formes de tous ses composants. */
+@plugin "daisyui/theme" {
+    name: "popcorn";
+    default: true;
+    prefersdark: false;
+    color-scheme: dark;
+
+    /* Le noir de la salle pendant la projection : la page, les bandes, les filets. */
+    --color-base-100: oklch(0.145 0.012 20); /* Salle */
+    --color-base-200: oklch(0.195 0.018 20); /* Rang */
+    --color-base-300: oklch(0.275 0.025 20); /* Allée */
+    --color-base-content: oklch(0.96 0.012 85); /* Écran : le texte */
+
+    /* L'or des broderies : la seule couleur qui sert à agir. */
+    --color-primary: oklch(0.84 0.17 85); /* Or */
+    --color-primary-content: oklch(0.2 0.04 60);
+
+    /* Les deux rouges : en aplat seulement, jamais en texte sur la page. */
+    --color-secondary: oklch(0.56 0.225 27); /* Fauteuil : VOSTFR */
+    --color-secondary-content: oklch(0.98 0.01 85);
+    --color-accent: oklch(0.47 0.19 27); /* Rideau : bandeau d'accueil */
+    --color-accent-content: oklch(0.98 0.01 85);
+
+    --color-neutral: oklch(0.22 0.07 25); /* Coulisse : pied de page */
+    --color-neutral-content: oklch(0.9 0.02 80);
+
+    /* Les messages. */
+    --color-info: oklch(0.8 0.08 235);
+    --color-info-content: oklch(0.2 0.03 240);
+    --color-success: oklch(0.8 0.12 150);
+    --color-success-content: oklch(0.2 0.04 150);
+    --color-warning: oklch(0.78 0.145 55);
+    --color-warning-content: oklch(0.2 0.03 60);
+    --color-error: oklch(0.76 0.13 12); /* rosé, pour ne pas se confondre avec le rouge Fauteuil */
+    --color-error-content: oklch(0.2 0.04 12);
+
+    /* Les formes : coins presque vifs, filets de 1 px, aucune ombre. */
+    --radius-selector: 0.125rem;
+    --radius-field: 0.125rem;
+    --radius-box: 0.25rem;
+    --size-selector: 0.25rem;
+    --size-field: 0.25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
+}
+
+/* 3. Les jetons en plus de daisyUI. Chacun devient une classe Tailwind :
+      text-doux, border-contour, font-titre, text-titre-page… */
+@theme {
+    --color-doux: oklch(0.78 0.02 80); /* texte secondaire */
+    --color-contour: oklch(0.56 0.03 25); /* bordures seulement, jamais en texte */
+    --color-desactive: oklch(0.62 0.015 30); /* texte d'un bouton désactivé */
+    --color-primary-survol: oklch(0.9 0.135 92);
+    --color-primary-actif: oklch(0.77 0.155 80);
+
+    --font-titre: "Sofia Sans Extra Condensed Variable", "Arial Narrow", sans-serif;
+    --font-texte: "Sofia Sans Variable", system-ui, sans-serif;
+
+    --text-mention: 0.8rem;
+    --text-chapeau: 1.25rem;
+    --text-titre-carte: 1.5625rem;
+    --text-titre-section: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+    --text-titre-page: clamp(2.75rem, 1.4rem + 4.4vw, 5rem);
+}
+
+/* 4. La base : ce qui vaut pour toute la page. */
+@layer base {
+    html {
+        font-family: var(--font-texte);
+    }
+    ::selection {
+        background: var(--color-primary);
+        color: var(--color-primary-content);
+    }
+    /* Le focus au clavier : un anneau Faisceau, toujours visible. */
+    :focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+}
+
+/* 5. Les composants. */
+@layer utilities {
+    @layer popcorn {
+        /* --- Titres : capitales étroites ---------------------------------- */
+        .titre-page,
+        .titre-section,
+        .titre-carte {
+            font-family: var(--font-titre);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.01em;
+            line-height: 0.95;
+            text-wrap: balance;
+        }
+        .titre-page {
+            font-size: var(--text-titre-page);
+        }
+        .titre-section {
+            font-size: var(--text-titre-section);
+        }
+        .titre-carte {
+            font-size: var(--text-titre-carte);
+        }
+        .chapeau {
+            font-size: var(--text-chapeau);
+            max-width: 34ch;
+        }
+
+        /* --- Boutons ------------------------------------------------------ */
+        .btn {
+            font-family: var(--font-titre);
+            font-weight: 750;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            /* 2,75rem (44 px) de haut pour tous les boutons : une cible facile à
+         toucher du doigt. btn-sm ne sert donc pas dans ce thème. */
+            height: auto;
+            min-height: 2.75rem;
+            padding-block: 0.5rem;
+            transition:
+                background-color 0.18s,
+                color 0.18s,
+                border-color 0.18s;
+        }
+        .btn:active:not(:disabled) {
+            translate: 0 1px;
+        }
+        /* daisyUI donne à l'anneau la couleur du bouton : on le garde Faisceau partout. */
+        .btn:focus-visible {
+            outline-color: var(--color-primary);
+        }
+        .btn-primary:not(.btn-outline):hover {
+            --btn-bg: var(--color-primary-survol);
+            --btn-border: var(--color-primary-survol);
+        }
+        .btn-primary:not(.btn-outline):active {
+            --btn-bg: var(--color-primary-actif);
+            --btn-border: var(--color-primary-actif);
+        }
+        .btn-outline.btn-primary:hover {
+            --btn-bg: var(--color-primary);
+        }
+        .btn-ghost {
+            color: var(--color-primary);
+        }
+        .btn-ghost:hover {
+            --btn-bg: var(--color-base-200);
+            --btn-border: transparent;
+        }
+        /* Les trois façons de désactiver : l'attribut disabled d'un <button>,
+       la classe btn-disabled, et aria-disabled="true" sur un lien. */
+        .btn:is(:disabled, .btn-disabled, [aria-disabled="true"]) {
+            background: var(--color-base-200);
+            color: var(--color-desactive);
+            border-color: var(--color-base-300);
+        }
+
+        /* --- Champs ------------------------------------------------------- */
+        .champ {
+            display: grid;
+            gap: 0.25rem;
+        }
+        .champ > label,
+        .champ > legend {
+            font-size: 0.875rem;
+            font-weight: 650;
+        }
+        .input,
+        .select {
+            width: 100%;
+            height: 2.875rem;
+        }
+        .textarea {
+            width: 100%;
+        }
+        :is(.input, .select, .textarea):not(.input-error, .select-error, .textarea-error) {
+            --input-color: var(--color-contour);
+        }
+        :is(.input, .textarea)::placeholder {
+            color: var(--color-doux);
+            opacity: 1;
+        }
+        :is(.input, .select, .textarea):is(:focus, :focus-within) {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 2px;
+        }
+        .aide {
+            font-size: 0.875rem;
+            color: var(--color-doux);
+        }
+        .aide-erreur {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--color-error);
+        }
+
+        /* --- Pastilles ---------------------------------------------------- */
+        .badge {
+            font-size: var(--text-mention);
+            font-weight: 650;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            height: auto;
+            padding: 0.15rem 0.55rem;
+        }
+        .badge-genre {
+            background: transparent;
+            border-color: var(--color-contour);
+            color: var(--color-base-content);
+        }
+        .badge-vf {
+            background: var(--color-base-content);
+            border-color: var(--color-base-content);
+            color: var(--color-base-100);
+        }
+        .badge-vostfr {
+            background: var(--color-secondary);
+            border-color: var(--color-secondary);
+            color: var(--color-secondary-content);
+        }
+
+        /* --- Alertes ------------------------------------------------------ */
+        .alert {
+            font-size: 0.875rem;
+            align-items: start;
+        }
+        .alert b {
+            display: block;
+        }
+
+        /* --- Navigation --------------------------------------------------- */
+        .lien-nav {
+            padding: 0.5rem 0.15rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--color-base-content);
+            transition: color 0.18s;
+        }
+        .lien-nav:hover {
+            color: var(--color-primary);
+        }
+        /* NavLink de React Router pose aria-current="page" sur le lien de la page ouverte. */
+        /* Une bordure plutôt qu'une ombre : elle reste visible en contraste forcé.
+       Le remplissage du bas perd 3 px pour que le lien garde sa hauteur. */
+        .lien-nav[aria-current="page"] {
+            border-bottom: 3px solid var(--color-primary);
+            padding-bottom: calc(0.5rem - 3px);
+        }
+
+        /* --- Carte de film et séances ------------------------------------- */
+        /* La carte est celle de daisyUI : class="card card-border".
+       Le thème ne change que la couleur de sa bordure. */
+        .card-border {
+            border-color: var(--color-contour);
+        }
+        .seance {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.3rem 0.35rem 0.3rem 0.65rem;
+            border: var(--border) solid var(--color-contour);
+            border-radius: var(--radius-selector);
+            font-size: 0.875rem;
+            transition:
+                background-color 0.18s,
+                border-color 0.18s;
+        }
+        .seance:hover {
+            background: var(--color-base-200);
+            border-color: var(--color-base-content);
+        }
+        .seance b {
+            font-weight: 750;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* --- Tableau de gestion ------------------------------------------- */
+        .table {
+            font-size: 0.875rem;
+            font-variant-numeric: tabular-nums;
+        }
+        .table thead th {
+            background: var(--color-base-200);
+            color: var(--color-doux);
+            font-size: var(--text-mention);
+            font-weight: 650;
+        }
+        /* daisyUI pose les filets sur les cellules, pas sur les lignes. */
+        .table :where(th, td) {
+            border-color: var(--color-base-300);
+        }
+        .table tbody tr {
+            transition: background-color 0.18s;
+        }
+        .table tbody tr:hover {
+            background: var(--color-base-200);
+        }
+    }
+}
+
+/* 6. Pas d'animation pour qui a demandé à en voir moins. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+}
