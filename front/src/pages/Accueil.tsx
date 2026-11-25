@@ -1,4 +1,13 @@
+import Hero from "../components/Hero";
+
 function Accueil() {
-    return <h1 className="titre-page">Accueil</h1>;
+    return (
+        <Hero
+            titre="Popcorn"
+            texte="Le cinéma indépendant du quartier : deux salles, des films choisis."
+            lien="/programmation"
+            libelleLien="Voir la programmation"
+        />
+    );
 }
 export default Accueil;
