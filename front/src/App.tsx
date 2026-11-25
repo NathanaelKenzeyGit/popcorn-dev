@@ -16,7 +16,7 @@ function App() {
                     <Route path="films/:id" element={<FicheFilm />} />
                     <Route path="infos-pratiques" element={<InfosPratiques />} />
                     <Route path="programmation" element={<Programmation />} />
-                    <Route path="tous-les-films" element={<TousLesFilms />} />
+                    <Route path="films" element={<TousLesFilms />} />
                     <Route path="contact" element={<Contact />} />
                     <Route path="*" element={<p>Page introuvable</p>} />
                 </Routes>
