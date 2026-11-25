@@ -12,7 +12,7 @@ function Hero({ titre, texte, lien, libelleLien }: HeroProps) {
         <section className="bg-accent text-accent-content">
             <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-6 py-12">
                 <h1 className="titre-page">{titre}</h1>
-                <p className="chapeau">{texte}</p>
+                <p className="text-xl">{texte}</p>
                 <Link to={lien} className="btn btn-primary">
                     {libelleLien}
                 </Link>

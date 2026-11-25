@@ -4,7 +4,7 @@ function Contact() {
     return (
         <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
             <h1 className="titre-page">Contact</h1>
-            <p className="chapeau">Une question, une salle à privatiser ? Écrivez-nous.</p>
+            <p className="text-xl">Une question, une salle à privatiser ? Écrivez-nous.</p>
             <form className="flex max-w-xl flex-col gap-4" onSubmit={(evenement) => evenement.preventDefault()}>
                 <p>Tous les champs sont obligatoires, sauf le téléphone.</p>
                 <Champ id="type" label="Votre demande">
