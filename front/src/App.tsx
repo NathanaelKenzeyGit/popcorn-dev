@@ -6,9 +6,10 @@ import Programmation from "./pages/Programmation";
 import TousLesFilms from "./pages/TousLesFilms";
 import Contact from "./pages/Contact";
 import Navbar from "./components/Navbar";
+import PiedDePage from "./components/Footer";
 function App() {
     return (
-        <>
+        <div className="flex flex-col min-h-screen">
             <Navbar />
             <main>
                 <Routes>
@@ -21,7 +22,8 @@ function App() {
                     <Route path="*" element={<p>Page introuvable</p>} />
                 </Routes>
             </main>
-        </>
+            <PiedDePage />
+        </div>
     );
 }
 
