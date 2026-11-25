@@ -1,15 +1,7 @@
 import { Link } from "react-router";
 import PastilleVersion from "../components/PastilleVersion";
 import { seances } from "../donnees";
-
-const formatDate = new Intl.DateTimeFormat("fr-FR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Paris",
-});
+import { formatSeance } from "../dates";
 
 function Programmation() {
     const seancesTriees = [...seances].sort((a, b) => a.dateHeureDebut.localeCompare(b.dateHeureDebut));
@@ -26,7 +18,7 @@ function Programmation() {
                             </Link>
                             <p className="text-base-content/70">
                                 <time dateTime={seance.dateHeureDebut}>
-                                    {formatDate.format(new Date(seance.dateHeureDebut))}
+                                    {formatSeance.format(new Date(seance.dateHeureDebut))}
                                 </time>
                                 , salle {seance.salle.nom}
                             </p>
