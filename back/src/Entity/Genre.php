@@ -16,17 +16,17 @@ class Genre
     private ?int $id = null;
 
     #[ORM\Column(length: 50)]
-    private ?string $libelle = null;
+    private ?string $label = null;
 
     /**
-     * @var Collection<int, Film>
+     * @var Collection<int, Movie>
      */
-    #[ORM\ManyToMany(targetEntity: Film::class, mappedBy: 'genres')]
-    private Collection $films;
+    #[ORM\ManyToMany(targetEntity: Movie::class, mappedBy: 'genres')]
+    private Collection $movies;
 
     public function __construct()
     {
-        $this->films = new ArrayCollection();
+        $this->movies = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -34,40 +34,40 @@ class Genre
         return $this->id;
     }
 
-    public function getLibelle(): ?string
+    public function getLabel(): ?string
     {
-        return $this->libelle;
+        return $this->label;
     }
 
-    public function setLibelle(string $libelle): static
+    public function setLabel(string $label): static
     {
-        $this->libelle = $libelle;
+        $this->label = $label;
 
         return $this;
     }
 
     /**
-     * @return Collection<int, Film>
+     * @return Collection<int, Movie>
      */
-    public function getFilms(): Collection
+    public function getMovies(): Collection
     {
-        return $this->films;
+        return $this->movies;
     }
 
-    public function addFilm(Film $film): static
+    public function addMovie(Movie $movie): static
     {
-        if (!$this->films->contains($film)) {
-            $this->films->add($film);
-            $film->addGenre($this);
+        if (!$this->movies->contains($movie)) {
+            $this->movies->add($movie);
+            $movie->addGenre($this);
         }
 
         return $this;
     }
 
-    public function removeFilm(Film $film): static
+    public function removeMovie(Movie $movie): static
     {
-        if ($this->films->removeElement($film)) {
-            $film->removeGenre($this);
+        if ($this->movies->removeElement($movie)) {
+            $movie->removeGenre($this);
         }
 
         return $this;

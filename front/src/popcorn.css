@@ -50,28 +50,28 @@
 }
 
 /* 3. Les jetons en plus de daisyUI. Chacun devient une classe Tailwind :
-      text-doux, border-contour, font-titre, text-titre-page… */
+      text-muted, border-border, font-heading, text-page-title… */
 @theme {
-    --color-doux: oklch(0.78 0.02 80); /* texte secondaire */
-    --color-contour: oklch(0.56 0.03 25); /* bordures seulement, jamais en texte */
-    --color-desactive: oklch(0.62 0.015 30); /* texte d'un bouton désactivé */
-    --color-primary-survol: oklch(0.9 0.135 92);
-    --color-primary-actif: oklch(0.77 0.155 80);
+    --color-muted: oklch(0.78 0.02 80); /* texte secondaire */
+    --color-border: oklch(0.56 0.03 25); /* bordures seulement, jamais en texte */
+    --color-disabled: oklch(0.62 0.015 30); /* texte d'un bouton désactivé */
+    --color-primary-hover: oklch(0.9 0.135 92);
+    --color-primary-active: oklch(0.77 0.155 80);
 
-    --font-titre: "Sofia Sans Extra Condensed Variable", "Arial Narrow", sans-serif;
-    --font-texte: "Sofia Sans Variable", system-ui, sans-serif;
+    --font-heading: "Sofia Sans Extra Condensed Variable", "Arial Narrow", sans-serif;
+    --font-body: "Sofia Sans Variable", system-ui, sans-serif;
 
-    --text-mention: 0.8rem;
-    --text-chapeau: 1.25rem;
-    --text-titre-carte: 1.5625rem;
-    --text-titre-section: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
-    --text-titre-page: clamp(2.75rem, 1.4rem + 4.4vw, 5rem);
+    --text-caption: 0.8rem;
+    --text-lead: 1.25rem;
+    --text-card-heading: 1.5625rem;
+    --text-section-title: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+    --text-page-title: clamp(2.75rem, 1.4rem + 4.4vw, 5rem);
 }
 
 /* 4. La base : ce qui vaut pour toute la page. */
 @layer base {
     html {
-        font-family: var(--font-texte);
+        font-family: var(--font-body);
     }
     ::selection {
         background: var(--color-primary);
@@ -88,33 +88,33 @@
 @layer utilities {
     @layer popcorn {
         /* --- Titres : capitales étroites ---------------------------------- */
-        .titre-page,
-        .titre-section,
-        .titre-carte {
-            font-family: var(--font-titre);
+        .page-title,
+        .section-title,
+        .card-heading {
+            font-family: var(--font-heading);
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.01em;
             line-height: 0.95;
             text-wrap: balance;
         }
-        .titre-page {
-            font-size: var(--text-titre-page);
+        .page-title {
+            font-size: var(--text-page-title);
         }
-        .titre-section {
-            font-size: var(--text-titre-section);
+        .section-title {
+            font-size: var(--text-section-title);
         }
-        .titre-carte {
-            font-size: var(--text-titre-carte);
+        .card-heading {
+            font-size: var(--text-card-heading);
         }
-        .chapeau {
-            font-size: var(--text-chapeau);
+        .lead {
+            font-size: var(--text-lead);
             max-width: 34ch;
         }
 
         /* --- Boutons ------------------------------------------------------ */
         .btn {
-            font-family: var(--font-titre);
+            font-family: var(--font-heading);
             font-weight: 750;
             font-size: 1rem;
             text-transform: uppercase;
@@ -137,12 +137,12 @@
             outline-color: var(--color-primary);
         }
         .btn-primary:not(.btn-outline):hover {
-            --btn-bg: var(--color-primary-survol);
-            --btn-border: var(--color-primary-survol);
+            --btn-bg: var(--color-primary-hover);
+            --btn-border: var(--color-primary-hover);
         }
         .btn-primary:not(.btn-outline):active {
-            --btn-bg: var(--color-primary-actif);
-            --btn-border: var(--color-primary-actif);
+            --btn-bg: var(--color-primary-active);
+            --btn-border: var(--color-primary-active);
         }
         .btn-outline.btn-primary:hover {
             --btn-bg: var(--color-primary);
@@ -158,17 +158,17 @@
        la classe btn-disabled, et aria-disabled="true" sur un lien. */
         .btn:is(:disabled, .btn-disabled, [aria-disabled="true"]) {
             background: var(--color-base-200);
-            color: var(--color-desactive);
+            color: var(--color-disabled);
             border-color: var(--color-base-300);
         }
 
         /* --- Champs ------------------------------------------------------- */
-        .champ {
+        .field {
             display: grid;
             gap: 0.25rem;
         }
-        .champ > label,
-        .champ > legend {
+        .field > label,
+        .field > legend {
             font-size: 0.875rem;
             font-weight: 650;
         }
@@ -181,21 +181,21 @@
             width: 100%;
         }
         :is(.input, .select, .textarea):not(.input-error, .select-error, .textarea-error) {
-            --input-color: var(--color-contour);
+            --input-color: var(--color-border);
         }
         :is(.input, .textarea)::placeholder {
-            color: var(--color-doux);
+            color: var(--color-muted);
             opacity: 1;
         }
         :is(.input, .select, .textarea):is(:focus, :focus-within) {
             outline: 2px solid var(--color-primary);
             outline-offset: 2px;
         }
-        .aide {
+        .hint {
             font-size: 0.875rem;
-            color: var(--color-doux);
+            color: var(--color-muted);
         }
-        .aide-erreur {
+        .hint-error {
             font-size: 0.875rem;
             font-weight: 600;
             color: var(--color-error);
@@ -203,7 +203,7 @@
 
         /* --- Pastilles ---------------------------------------------------- */
         .badge {
-            font-size: var(--text-mention);
+            font-size: var(--text-caption);
             font-weight: 650;
             text-transform: uppercase;
             letter-spacing: 0.04em;
@@ -212,7 +212,7 @@
         }
         .badge-genre {
             background: transparent;
-            border-color: var(--color-contour);
+            border-color: var(--color-border);
             color: var(--color-base-content);
         }
         .badge-vf {
@@ -236,20 +236,20 @@
         }
 
         /* --- Navigation --------------------------------------------------- */
-        .lien-nav {
+        .nav-link {
             padding: 0.5rem 0.15rem;
             font-size: 0.875rem;
             font-weight: 600;
             color: var(--color-base-content);
             transition: color 0.18s;
         }
-        .lien-nav:hover {
+        .nav-link:hover {
             color: var(--color-primary);
         }
         /* NavLink de React Router pose aria-current="page" sur le lien de la page ouverte. */
         /* Une bordure plutôt qu'une ombre : elle reste visible en contraste forcé.
        Le remplissage du bas perd 3 px pour que le lien garde sa hauteur. */
-        .lien-nav[aria-current="page"] {
+        .nav-link[aria-current="page"] {
             border-bottom: 3px solid var(--color-primary);
             padding-bottom: calc(0.5rem - 3px);
         }
@@ -258,25 +258,25 @@
         /* La carte est celle de daisyUI : class="card card-border".
        Le thème ne change que la couleur de sa bordure. */
         .card-border {
-            border-color: var(--color-contour);
+            border-color: var(--color-border);
         }
-        .seance {
+        .screening {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
             padding: 0.3rem 0.35rem 0.3rem 0.65rem;
-            border: var(--border) solid var(--color-contour);
+            border: var(--border) solid var(--color-border);
             border-radius: var(--radius-selector);
             font-size: 0.875rem;
             transition:
                 background-color 0.18s,
                 border-color 0.18s;
         }
-        .seance:hover {
+        .screening:hover {
             background: var(--color-base-200);
             border-color: var(--color-base-content);
         }
-        .seance b {
+        .screening b {
             font-weight: 750;
             font-variant-numeric: tabular-nums;
         }
@@ -288,8 +288,8 @@
         }
         .table thead th {
             background: var(--color-base-200);
-            color: var(--color-doux);
-            font-size: var(--text-mention);
+            color: var(--color-muted);
+            font-size: var(--text-caption);
             font-weight: 650;
         }
         /* daisyUI pose les filets sur les cellules, pas sur les lignes. */

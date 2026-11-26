@@ -17,5 +17,15 @@ services:
             interval: 5s
             retries: 20
 
+    phpmyadmin:
+        image: phpmyadmin:5.2
+        environment:
+            PMA_HOST: database
+        ports:
+            - "127.0.0.1:8080:80"
+        depends_on:
+            database:
+                condition: service_healthy
+
 volumes:
     donnees_mysql:

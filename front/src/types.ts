@@ -1,28 +1,28 @@
-export type Film = {
+export type Movie = {
     id: number;
-    titre: string;
+    title: string;
     synopsis: string;
-    duree: number;
-    dateSortie: string;
-    realisateur: string;
-    affiche: string | null;
+    duration: number;
+    releaseDate: string;
+    director: string;
+    poster: string | null;
     genres: string[];
 };
-export type Salle = {
+export type Room = {
     id: number;
-    nom: string;
-    capacite: number;
+    name: string;
+    capacity: number;
 };
-export type Seance = {
+export type Screening = {
     id: number;
-    film: Film;
-    salle: Salle;
+    movie: Movie;
+    room: Room;
     version: "VF" | "VOSTFR";
-    dateHeureDebut: string;
+    startsAt: string;
 };
-export type Tarif = {
+export type Rate = {
     id: number;
-    libelle: string;
-    prix: string;
+    label: string;
+    price: string;
     conditions: string | null;
 };
