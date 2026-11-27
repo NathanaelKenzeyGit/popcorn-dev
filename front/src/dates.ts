@@ -1,4 +1,4 @@
-export const formatSeance = new Intl.DateTimeFormat("fr-FR", {
+export const formatScreening = new Intl.DateTimeFormat("fr-FR", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -7,7 +7,7 @@ export const formatSeance = new Intl.DateTimeFormat("fr-FR", {
     timeZone: "Europe/Paris",
 });
 
-export const formatAnnee = new Intl.DateTimeFormat("fr-FR", {
+export const formatYear = new Intl.DateTimeFormat("fr-FR", {
     year: "numeric",
     timeZone: "UTC",
 });

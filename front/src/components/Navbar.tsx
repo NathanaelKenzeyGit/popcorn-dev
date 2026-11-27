@@ -1,13 +1,13 @@
 import { Link, NavLink } from "react-router";
 
-const liens = [
-    { adresse: "/programmation", libelle: "Programmation" },
-    { adresse: "/films", libelle: "Tous les films" },
-    { adresse: "/infos-pratiques", libelle: "Infos pratiques" },
-    { adresse: "/contact", libelle: "Contact" },
+const links = [
+    { path: "/programmation", label: "Programmation" },
+    { path: "/films", label: "Tous les films" },
+    { path: "/infos-pratiques", label: "Infos pratiques" },
+    { path: "/contact", label: "Contact" },
 ];
 
-function classeDuLien({ isActive }: { isActive: boolean }) {
+function linkClass({ isActive }: { isActive: boolean }) {
     return isActive ? "menu-active" : "";
 }
 
@@ -22,10 +22,10 @@ function Navbar() {
 
             <nav className="navbar-end" aria-label="Navigation principale">
                 <ul className="menu menu-horizontal hidden px-1 lg:flex">
-                    {liens.map((lien) => (
-                        <li key={lien.adresse}>
-                            <NavLink to={lien.adresse} className={classeDuLien}>
-                                {lien.libelle}
+                    {links.map((link) => (
+                        <li key={link.path}>
+                            <NavLink to={link.path} className={linkClass}>
+                                {link.label}
                             </NavLink>
                         </li>
                     ))}
@@ -40,14 +40,14 @@ function Navbar() {
                         tabIndex={-1}
                         className="menu dropdown-content bg-base-200 rounded-box z-1 mt-3 w-max p-2 shadow"
                     >
-                        {liens.map((lien) => (
-                            <li key={lien.adresse}>
+                        {links.map((link) => (
+                            <li key={link.path}>
                                 <NavLink
-                                    to={lien.adresse}
-                                    className={classeDuLien}
-                                    onClick={(evenement) => evenement.currentTarget.blur()}
+                                    to={link.path}
+                                    className={linkClass}
+                                    onClick={(event) => event.currentTarget.blur()}
                                 >
-                                    {lien.libelle}
+                                    {link.label}
                                 </NavLink>
                             </li>
                         ))}

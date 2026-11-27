@@ -1,9 +1,9 @@
 import { Route, Routes } from "react-router";
-import Accueil from "./pages/Accueil";
-import FicheFilm from "./pages/FicheFilm";
-import InfosPratiques from "./pages/InfosPratiques";
-import Programmation from "./pages/Programmation";
-import TousLesFilms from "./pages/TousLesFilms";
+import Home from "./pages/Home";
+import MovieDetails from "./pages/MovieDetails";
+import PracticalInfo from "./pages/PracticalInfo";
+import Schedule from "./pages/Schedule";
+import AllMovies from "./pages/AllMovies";
 import Contact from "./pages/Contact";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -13,11 +13,11 @@ function App() {
             <Navbar />
             <main className="grow">
                 <Routes>
-                    <Route index element={<Accueil />} />
-                    <Route path="films/:id" element={<FicheFilm />} />
-                    <Route path="infos-pratiques" element={<InfosPratiques />} />
-                    <Route path="programmation" element={<Programmation />} />
-                    <Route path="films" element={<TousLesFilms />} />
+                    <Route index element={<Home />} />
+                    <Route path="films/:id" element={<MovieDetails />} />
+                    <Route path="infos-pratiques" element={<PracticalInfo />} />
+                    <Route path="programmation" element={<Schedule />} />
+                    <Route path="films" element={<AllMovies />} />
                     <Route path="contact" element={<Contact />} />
                     <Route path="*" element={<p>Page introuvable</p>} />
                 </Routes>

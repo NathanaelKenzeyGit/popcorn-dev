@@ -2,75 +2,74 @@
 
 namespace App\DataFixtures;
 
-use App\Entity\Avis;
-use App\Entity\Film;
 use App\Entity\Genre;
-use App\Entity\Salle;
-use App\Entity\Seance;
-use App\Entity\Tarif;
-use App\Entity\Utilisateur;
+use App\Entity\Movie;
+use App\Entity\Rate;
+use App\Entity\Room;
+use App\Entity\Screening;
+use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class AppFixtures extends Fixture
 {
-    public function __construct(private UserPasswordHasherInterface $hacheur) {}
+    public function __construct(private UserPasswordHasherInterface $hasher) {}
 
     public function load(ObjectManager $manager): void
     {
         // ? Les genres
-        $drame = (new Genre())->setLibelle('Drame');
-        $fantastique = (new Genre())->setLibelle('Fantastique');
-        $manager->persist($drame);
-        $manager->persist($fantastique);
+        $drama = (new Genre())->setLabel('Drame');
+        $fantasy = (new Genre())->setLabel('Fantastique');
+        $manager->persist($drama);
+        $manager->persist($fantasy);
 
         // ? Les salles
-        $truffaut = (new Salle())->setNom('Truffaut')->setCapacite(125);
-        $tati = (new Salle())->setNom('Tati')->setCapacite(60);
+        $truffaut = (new Room())->setName('Truffaut')->setCapacity(125);
+        $tati = (new Room())->setName('Tati')->setCapacity(60);
         $manager->persist($truffaut);
         $manager->persist($tati);
 
         // ? Les tarifs
-        $plein = (new Tarif())->setLibelle('Plein tarif')->setPrix('9.50');
-        $reduit = (new Tarif())
-            ->setLibelle('Tarif réduit')
-            ->setPrix('7.00')
+        $fullRate = (new Rate())->setLabel('Plein tarif')->setPrice('9.50');
+        $reducedRate = (new Rate())
+            ->setLabel('Tarif réduit')
+            ->setPrice('7.00')
             ->setConditions("Étudiants, demandeurs d'emploi, plus de 65 ans, sur justificatif");
-        $enfant = (new Tarif())->setLibelle('Moins de 14 ans')->setPrix('5.00');
-        $manager->persist($plein);
-        $manager->persist($reduit);
-        $manager->persist($enfant);
+        $childRate = (new Rate())->setLabel('Moins de 14 ans')->setPrice('5.00');
+        $manager->persist($fullRate);
+        $manager->persist($reducedRate);
+        $manager->persist($childRate);
 
         // ?  Les films
-        $anatomie = (new Film())
-            ->setTitre("Anatomie d'une chute")
+        $anatomie = (new Movie())
+            ->setTitle("Anatomie d'une chute")
             ->setSynopsis('Sandra, écrivaine, est accusée après la mort de son mari. Le procès dissèque leur couple.')
-            ->setDuree(151)
-            ->setDateSortie(new \DateTimeImmutable('2023-08-23'))
-            ->setRealisateur('Justine Triet')
-            ->addGenre($drame);
-        $regne = (new Film())
-            ->setTitre('Le Règne animal')
+            ->setDuration(151)
+            ->setReleaseDate(new \DateTimeImmutable('2023-08-23'))
+            ->setDirector('Justine Triet')
+            ->addGenre($drama);
+        $regne = (new Movie())
+            ->setTitle('Le Règne animal')
             ->setSynopsis('Dans un monde où certains humains se transforment en animaux, François part dans le Sud-Ouest avec son fils.')
-            ->setDuree(127)
-            ->setDateSortie(new \DateTimeImmutable('2023-10-04'))
-            ->setRealisateur('Thomas Cailley')
-            ->addGenre($fantastique)
-            ->addGenre($drame);
-        $perfect = (new Film())
-            ->setTitre('Perfect Days')
+            ->setDuration(127)
+            ->setReleaseDate(new \DateTimeImmutable('2023-10-04'))
+            ->setDirector('Thomas Cailley')
+            ->addGenre($fantasy)
+            ->addGenre($drama);
+        $perfect = (new Movie())
+            ->setTitle('Perfect Days')
             ->setSynopsis('Hirayama nettoie les toilettes publiques de Tokyo. Des rencontres laissent deviner son passé.')
-            ->setDuree(123)
-            ->setDateSortie(new \DateTimeImmutable('2023-11-29'))
-            ->setRealisateur('Wim Wenders')
-            ->addGenre($drame);
+            ->setDuration(123)
+            ->setReleaseDate(new \DateTimeImmutable('2023-11-29'))
+            ->setDirector('Wim Wenders')
+            ->addGenre($drama);
         $manager->persist($anatomie);
         $manager->persist($regne);
         $manager->persist($perfect);
 
         // ? Les séances : date, version, film, salle
-        $programme = [
+        $schedule = [
             ['2026-11-30 18:00', 'VF', $regne, $truffaut],
             ['2026-11-30 20:30', 'VF', $anatomie, $truffaut],
             ['2026-12-01 20:45', 'VOSTFR', $perfect, $tati],
@@ -79,45 +78,30 @@ class AppFixtures extends Fixture
             ['2026-12-05 18:00', 'VOSTFR', $perfect, $truffaut],
             ['2026-12-06 16:00', 'VF', $regne, $tati],
         ];
-        foreach ($programme as [$date, $version, $film, $salle]) {
-            $seance = (new Seance())
-                ->setDateHeureDebut(new \DateTimeImmutable($date))
+        foreach ($schedule as [$date, $version, $movie, $room]) {
+            $screening = (new Screening())
+                ->setStartsAt(new \DateTimeImmutable($date))
                 ->setVersion($version)
-                ->setFilm($film)
-                ->setSalle($salle);
-            $manager->persist($seance);
+                ->setMovie($movie)
+                ->setRoom($room);
+            $manager->persist($screening);
         }
 
         // ? Les comptes : un gérant, un membre
-        $gerant = (new Utilisateur())
+        $managerAccount = (new User())
             ->setEmail('gerant@popcorn.test')
-            ->setPseudo('Gérant')
-            ->setRoles(['ROLE_GERANT'])
-            ->setDateInscription(new \DateTimeImmutable());
-        $gerant->setPassword($this->hacheur->hashPassword($gerant, 'popcorn-gerant'));
-        $manager->persist($gerant);
+            ->setNickname('Gérant')
+            ->setRoles(['ROLE_MANAGER'])
+            ->setRegisteredAt(new \DateTimeImmutable());
+        $managerAccount->setPassword($this->hasher->hashPassword($managerAccount, 'popcorn-gerant'));
+        $manager->persist($managerAccount);
 
-        $membre = (new Utilisateur())
+        $memberAccount = (new User())
             ->setEmail('membre@popcorn.test')
-            ->setPseudo('Camille')
-            ->setDateInscription(new \DateTimeImmutable());
-        $membre->setPassword($this->hacheur->hashPassword($membre, 'popcorn-membre'));
-        $manager->persist($membre);
-
-        //  ? Les avis : un avec commentaire, un sans
-        $avis1 = (new Avis())
-            ->setNote(5)
-            ->setCommentaire('Un procès qui tient en haleine jusqu\'au bout.')
-            ->setDatePublication(new \DateTimeImmutable('2026-11-20 21:15'))
-            ->setFilm($anatomie)
-            ->setAuteur($membre);
-        $avis2 = (new Avis())
-            ->setNote(4)
-            ->setDatePublication(new \DateTimeImmutable('2026-11-22 10:05'))
-            ->setFilm($perfect)
-            ->setAuteur($membre);
-        $manager->persist($avis1);
-        $manager->persist($avis2);
+            ->setNickname('Camille')
+            ->setRegisteredAt(new \DateTimeImmutable());
+        $memberAccount->setPassword($this->hasher->hashPassword($memberAccount, 'popcorn-membre'));
+        $manager->persist($memberAccount);
 
         //  ? Un seul envoi à la base
         $manager->flush();
