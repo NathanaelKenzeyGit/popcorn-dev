@@ -63,4 +63,13 @@ class Rate
 
         return $this;
     }
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'label' => $this->label,
+            'price' => $this->price,
+            'conditions' => $this->conditions,
+        ];
+    }
 }
