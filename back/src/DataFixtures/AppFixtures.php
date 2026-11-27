@@ -5,7 +5,6 @@ namespace App\DataFixtures;
 use App\Entity\Genre;
 use App\Entity\Movie;
 use App\Entity\Rate;
-use App\Entity\Review;
 use App\Entity\Room;
 use App\Entity\Screening;
 use App\Entity\User;
@@ -103,21 +102,6 @@ class AppFixtures extends Fixture
             ->setRegisteredAt(new \DateTimeImmutable());
         $memberAccount->setPassword($this->hasher->hashPassword($memberAccount, 'popcorn-membre'));
         $manager->persist($memberAccount);
-
-        //  ? Les avis : un avec commentaire, un sans
-        $review1 = (new Review())
-            ->setRating(5)
-            ->setComment('Un procès qui tient en haleine jusqu\'au bout.')
-            ->setPublishedAt(new \DateTimeImmutable('2026-11-20 21:15'))
-            ->setMovie($anatomie)
-            ->setAuthor($memberAccount);
-        $review2 = (new Review())
-            ->setRating(4)
-            ->setPublishedAt(new \DateTimeImmutable('2026-11-22 10:05'))
-            ->setMovie($perfect)
-            ->setAuthor($memberAccount);
-        $manager->persist($review1);
-        $manager->persist($review2);
 
         //  ? Un seul envoi à la base
         $manager->flush();
