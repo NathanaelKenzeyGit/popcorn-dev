@@ -11,7 +11,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class ScreeningController extends AbstractController
 {
     #[Route('/api/screenings', methods: ['GET'])]
-    public function week(Request $request, ScreeningRepository $screeningRepository): JsonResponse
+    public function listScreeningsOfWeek(Request $request, ScreeningRepository $screeningRepository): JsonResponse
     {
         // ? start=2026-11-30 ; sans paramètre, la semaine part d'aujourd'hui
         $text = $request->query->getString('start', date('Y-m-d'));

@@ -10,7 +10,7 @@ use Symfony\Component\Routing\Attribute\Route;
 class MovieController extends AbstractController
 {
     #[Route('/api/movies/{id}', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(int $id, MovieRepository $movieRepository): JsonResponse
+    public function showMovieById(int $id, MovieRepository $movieRepository): JsonResponse
     {
         $movie = $movieRepository->find($id);
         if ($movie === null) {
