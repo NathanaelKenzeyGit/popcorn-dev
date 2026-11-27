@@ -1,5 +1,8 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { rooms, rates } from "../data";
+import { apiCall } from "../api/client";
+import Alert from "../components/Alert";
+import type { Rate, Room } from "../types";
 
 const formatPrice = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 
@@ -12,9 +15,39 @@ const sections = [
 ];
 
 function PracticalInfo() {
+    // ? Tableaux vides au départ : les listes se remplissent quand l'API répond
+    const [rates, setRates] = useState<Rate[]>([]);
+    const [rooms, setRooms] = useState<Room[]>([]);
+    const [error, setError] = useState(false);
+
+    useEffect(() => {
+        let ignore = false;
+
+        async function loadInfo() {
+            try {
+                const receivedRates = await apiCall<Rate[]>("/api/rates");
+                const receivedRooms = await apiCall<Room[]>("/api/rooms");
+                if (ignore) return;
+                setRates(receivedRates);
+                setRooms(receivedRooms);
+            } catch {
+                if (!ignore) setError(true);
+            }
+        }
+
+        loadInfo();
+        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
+        return () => {
+            ignore = true;
+        };
+    }, []);
+
     return (
         <div className="mx-auto flex max-w-2xl flex-col gap-12 px-6 py-12">
             <h1 className="page-title">Infos pratiques</h1>
+            {error && (
+                <Alert type="error">Les tarifs et les salles n'ont pas pu être chargés. Réessayez plus tard.</Alert>
+            )}
 
             <nav aria-label="Dans cette page">
                 <ul className="flex flex-wrap gap-x-6 gap-y-2">
