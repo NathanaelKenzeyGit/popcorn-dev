@@ -1,12 +1,15 @@
-// ? Une erreur qui garde le code de la réponse : 404, 500, 502…
+// ? Une erreur qui garde le code de la réponse : 404, 422, 500…
 export class ApiError extends Error {
     // ? Le code HTTP de la réponse
     status: number;
+    // ? Les messages du serveur, un par champ (réponse 422)
+    errors: Record<string, string>;
 
-    constructor(status: number, message: string) {
+    constructor(status: number, message: string, errors: Record<string, string> = {}) {
         // ? super : laisse la classe Error ranger le message
         super(message);
         this.status = status;
+        this.errors = errors;
     }
 }
 
@@ -15,13 +18,21 @@ export class ApiError extends Error {
 export async function apiCall<T>(url: string, options: RequestInit = {}): Promise<T> {
     const response = await fetch(url, {
         ...options,
-        // ? Accept : Symfony répond ses erreurs en JSON, pas en page HTML
-        headers: { Accept: "application/json" },
+        // ? Accept : on attend du JSON ; Content-Type : le corps envoyé est du JSON
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
     });
 
-    // ? fetch ne lève pas d'erreur sur un 404 ou un 500 : c'est à nous de le faire
+    // ? fetch ne lève pas d'erreur sur un 404, un 422 ou un 500 : c'est à nous de le faire
     if (!response.ok) {
-        throw new ApiError(response.status, "Erreur " + response.status);
+        let errors = {};
+        try {
+            // ? Un 422 porte ses messages : { errors: { name: "…" } }
+            const body = await response.json();
+            errors = body.errors ?? {};
+        } catch {
+            // ? Une page d'erreur HTML : pas de JSON à lire, pas de messages
+        }
+        throw new ApiError(response.status, "Erreur " + response.status, errors);
     }
 
     // ? Lit le corps de la réponse et le transforme en objet JS
