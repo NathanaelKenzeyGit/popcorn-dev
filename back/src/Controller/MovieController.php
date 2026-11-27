@@ -12,7 +12,7 @@ class MovieController extends AbstractController
     #[Route('/api/movies', methods: ['GET'])]
     public function listMoviesNowShowing(MovieRepository $movieRepository): JsonResponse
     {
-        $$moviesNowShowing = $movieRepository->findMoviesNowShowing();
+        $moviesNowShowing = $movieRepository->findMoviesNowShowing();
 
         $data = [];
         foreach ($moviesNowShowing as $movie) {
