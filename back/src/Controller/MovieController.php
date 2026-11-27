@@ -9,6 +9,18 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class MovieController extends AbstractController
 {
+    #[Route('/api/movies', methods: ['GET'])]
+    public function listMoviesNowShowing(MovieRepository $movieRepository): JsonResponse
+    {
+        $moviesNowShowing = $movieRepository->findMoviesNowShowing();
+
+        $data = [];
+        foreach ($moviesNowShowing as $movie) {
+            $data[] = $movie->toArray();
+        }
+        return $this->json($data);
+    }
+
     #[Route('/api/movies/{id}', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function showMovieById(int $id, MovieRepository $movieRepository): JsonResponse
     {

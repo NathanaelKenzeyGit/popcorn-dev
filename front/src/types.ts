@@ -26,3 +26,19 @@ export type Rate = {
     price: string;
     conditions: string | null;
 };
+// ? Ce que le formulaire de contact envoie
+export type ContactMessage = {
+    type: string;
+    name: string;
+    email: string;
+    phone: string;
+    message: string;
+};
+// ? Les messages d'erreur du serveur : un par champ, tous facultatifs
+export type ContactErrors = {
+    type?: string;
+    name?: string;
+    email?: string;
+    phone?: string;
+    message?: string;
+};

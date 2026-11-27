@@ -4,10 +4,11 @@ type FieldProps = {
     id: string;
     label: string;
     hint?: string;
+    error?: string;
     children: ReactNode;
 };
 
-function Field({ id, label, hint, children }: FieldProps) {
+function Field({ id, label, hint, error, children }: FieldProps) {
     return (
         <div className="fieldset">
             <label htmlFor={id} className="fieldset-legend">
@@ -17,6 +18,11 @@ function Field({ id, label, hint, children }: FieldProps) {
             {hint && (
                 <p id={`${id}-hint`} className="label whitespace-normal">
                     {hint}
+                </p>
+            )}
+            {error && (
+                <p id={`${id}-error`} className="hint-error">
+                    {error}
                 </p>
             )}
         </div>
