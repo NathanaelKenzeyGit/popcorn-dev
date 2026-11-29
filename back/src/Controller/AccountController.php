@@ -89,6 +89,13 @@ class AccountController extends AbstractController
         return $this->json($this->userToArray($user));
     }
 
+    // ? Le pare-feu intercepte cette adresse : ce code ne s'exécute jamais
+    #[Route('/api/logout', name: 'api_logout', methods: ['POST'])]
+    public function logoutUser(): never
+    {
+        throw new \LogicException('Intercepté par le pare-feu.');
+    }
+
     // ? Ce qu'on montre d'un compte : jamais le mot de passe, même haché
     private function userToArray(User $user): array
     {
