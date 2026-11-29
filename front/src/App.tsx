@@ -7,6 +7,7 @@ import AllMovies from "./pages/AllMovies";
 import Contact from "./pages/Contact";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import Login from "./pages/Login";
 function App() {
     return (
         <div className="flex flex-col min-h-screen">
@@ -19,6 +20,7 @@ function App() {
                     <Route path="programmation" element={<Schedule />} />
                     <Route path="films" element={<AllMovies />} />
                     <Route path="contact" element={<Contact />} />
+                    <Route path="connexion" element={<Login />} />
                     <Route path="*" element={<p>Page introuvable</p>} />
                 </Routes>
             </main>

@@ -42,3 +42,15 @@ export type ContactErrors = {
     phone?: string;
     message?: string;
 };
+// ? La personne connectée, telle que l'API la renvoie
+export type User = {
+    id: number;
+    email: string;
+    nickname: string;
+    roles: string[];
+};
+// ? Ce que le formulaire de connexion envoie
+export type Credentials = {
+    email: string;
+    password: string;
+};

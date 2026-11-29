@@ -1,0 +1,82 @@
+import { useState } from "react";
+import type { SubmitEvent } from "react";
+import { Link, useNavigate } from "react-router";
+import { apiCall, ApiError } from "../api/client";
+import Alert from "../components/Alert";
+import Field from "../components/Field";
+import type { Credentials, User } from "../types";
+
+const emptyCredentials: Credentials = { email: "", password: "" };
+
+function Login() {
+    const [fields, setFields] = useState<Credentials>(emptyCredentials);
+    const [error, setError] = useState("");
+    const [sending, setSending] = useState(false);
+    // ? Pour changer de page après la connexion
+    const navigate = useNavigate();
+
+    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setSending(true);
+        setError("");
+
+        try {
+            // ? Le serveur répond avec la personne connectée et pose le cookie de session
+            await apiCall<User>("/api/login", { method: "POST", body: JSON.stringify(fields) });
+            navigate("/");
+        } catch (caught) {
+            // ? 401 : identifiants faux ou trop d'essais, le serveur donne le message ; le reste : une panne
+            if (caught instanceof ApiError && caught.status === 401) {
+                setError(caught.message);
+            } else {
+                setError("La connexion a échoué. Réessayez plus tard.");
+            }
+        } finally {
+            setSending(false);
+        }
+    }
+
+    return (
+        <section className="mx-auto flex max-w-md flex-col gap-6 px-6 py-12">
+            <h1 className="page-title">Connexion</h1>
+            <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+                {error && <Alert type="error">{error}</Alert>}
+                <Field id="email" label="E-mail">
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        className="input"
+                        autoComplete="email"
+                        required
+                        value={fields.email}
+                        onChange={(event) => setFields({ ...fields, email: event.target.value })}
+                    />
+                </Field>
+                <Field id="password" label="Mot de passe">
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        className="input"
+                        autoComplete="current-password"
+                        required
+                        value={fields.password}
+                        onChange={(event) => setFields({ ...fields, password: event.target.value })}
+                    />
+                </Field>
+                <button type="submit" className="btn btn-primary self-start" disabled={sending}>
+                    {sending ? "Connexion…" : "Se connecter"}
+                </button>
+            </form>
+            <p>
+                Pas encore de compte ?{" "}
+                <Link to="/inscription" className="link">
+                    Créer un compte
+                </Link>
+            </p>
+        </section>
+    );
+}
+
+export default Login;

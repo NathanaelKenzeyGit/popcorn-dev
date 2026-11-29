@@ -25,14 +25,17 @@ export async function apiCall<T>(url: string, options: RequestInit = {}): Promis
     // ? fetch ne lève pas d'erreur sur un 404, un 422 ou un 500 : c'est à nous de le faire
     if (!response.ok) {
         let errors = {};
+        let message = "Erreur " + response.status;
         try {
             // ? Un 422 porte ses messages : { errors: { name: "…" } }
+            // ? Un autre refus porte un seul message : { error: "Identifiants invalides." }
             const body = await response.json();
             errors = body.errors ?? {};
+            message = body.error ?? message;
         } catch {
             // ? Une page d'erreur HTML : pas de JSON à lire, pas de messages
         }
-        throw new ApiError(response.status, "Erreur " + response.status, errors);
+        throw new ApiError(response.status, message, errors);
     }
 
     // ? Lit le corps de la réponse et le transforme en objet JS
