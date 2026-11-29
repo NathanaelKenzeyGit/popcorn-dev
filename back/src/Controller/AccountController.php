@@ -13,6 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class AccountController extends AbstractController
 {
@@ -80,12 +81,9 @@ class AccountController extends AbstractController
 
     // ? Qui est connecté ? React pose la question au chargement de chaque page
     #[Route('/api/current-user', methods: ['GET'])]
-    public function showCurrentUser(#[CurrentUser] ?User $user): JsonResponse
+    #[IsGranted('IS_AUTHENTICATED')]
+    public function showCurrentUser(#[CurrentUser] User $user): JsonResponse
     {
-        if ($user === null) {
-            return $this->json(['error' => 'Vous n\'êtes pas connecté.'], 401);
-        }
-
         return $this->json($this->userToArray($user));
     }
 
