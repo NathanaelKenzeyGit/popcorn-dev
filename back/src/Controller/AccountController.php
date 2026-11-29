@@ -12,6 +12,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 class AccountController extends AbstractController
 {
@@ -63,6 +64,29 @@ class AccountController extends AbstractController
         $security->login($user);
 
         return $this->json($this->userToArray($user), 201);
+    }
+
+    // ? json_login a déjà vérifié l'e-mail et le mot de passe avant d'arriver ici
+    #[Route('/api/login', methods: ['POST'])]
+    public function loginUser(#[CurrentUser] ?User $user): JsonResponse
+    {
+        // ? On arrive ici sans utilisateur si la requête n'était pas du JSON
+        if ($user === null) {
+            return $this->json(['error' => 'Envoyez votre e-mail et votre mot de passe.'], 401);
+        }
+
+        return $this->json($this->userToArray($user));
+    }
+
+    // ? Qui est connecté ? React pose la question au chargement de chaque page
+    #[Route('/api/current-user', methods: ['GET'])]
+    public function showCurrentUser(#[CurrentUser] ?User $user): JsonResponse
+    {
+        if ($user === null) {
+            return $this->json(['error' => 'Vous n\'êtes pas connecté.'], 401);
+        }
+
+        return $this->json($this->userToArray($user));
     }
 
     // ? Ce qu'on montre d'un compte : jamais le mot de passe, même haché

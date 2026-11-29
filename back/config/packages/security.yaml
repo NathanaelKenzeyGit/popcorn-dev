@@ -19,8 +19,11 @@ security:
         main:
             lazy: true
             provider: app_user_provider
+            # ? Connexion : le JSON {"email": ..., "password": ...} envoyé à /api/login
             json_login:
                 check_path: /api/login
+                username_path: email
+                password_path: password
 
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall
