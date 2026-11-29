@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
+
+class AccountController extends AbstractController
+{
+    #[Route('/api/register', methods: ['POST'])]
+    public function registerUser(
+        Request $request,
+        ValidatorInterface $validator,
+        UserPasswordHasherInterface $hasher,
+        EntityManagerInterface $entityManager,
+        Security $security,
+    ): JsonResponse {
+        $payload = $request->getPayload();
+        // ? Le mot de passe en clair reste dans cette variable : il ne touche jamais l'entité
+        $password = $payload->getString('password');
+
+        $user = new User();
+        $user->setEmail(trim($payload->getString('email')));
+        $user->setNickname(trim($payload->getString('nickname')));
+        // ? Le rôle n'est jamais lu dans le JSON : un compte créé ici est toujours un membre
+        $user->setRegisteredAt(new \DateTimeImmutable());
+
+        // ? Les règles écrites dans User (#[Assert\...] et #[UniqueEntity])
+        $errors = [];
+        foreach ($validator->validate($user) as $violation) {
+            $errors[$violation->getPropertyPath()] ??= $violation->getMessage();
+        }
+
+        // ? Le mot de passe n'est pas une propriété validée de User (on n'y garde que le hachage) : ses règles sont ici
+        $passwordRules = [
+            new Assert\Length(min: 10, max: 4096, minMessage: 'Le mot de passe doit faire au moins {{ limit }} caractères.'),
+            new Assert\Regex(pattern: '/[A-Z]/', message: 'Le mot de passe doit contenir une majuscule.'),
+            new Assert\Regex(pattern: '/[0-9]/', message: 'Le mot de passe doit contenir un chiffre.'),
+            new Assert\Regex(pattern: '/[^a-zA-Z0-9]/', message: 'Le mot de passe doit contenir un caractère spécial.'),
+        ];
+        foreach ($validator->validate($password, $passwordRules) as $violation) {
+            $errors['password'] ??= $violation->getMessage();
+        }
+
+        if ($errors !== []) {
+            return $this->json(['errors' => $errors], 422);
+        }
+
+        // ? Empreinte à sens unique : la base ne contient jamais le mot de passe
+        $user->setPassword($hasher->hashPassword($user, $password));
+        $entityManager->persist($user);
+        $entityManager->flush();
+
+        // ? Ouvre la session tout de suite : la personne n'a pas à se reconnecter
+        $security->login($user);
+
+        return $this->json($this->userToArray($user), 201);
+    }
+
+    // ? Ce qu'on montre d'un compte : jamais le mot de passe, même haché
+    private function userToArray(User $user): array
+    {
+        return [
+            'id' => $user->getId(),
+            'email' => $user->getEmail(),
+            'nickname' => $user->getNickname(),
+            'roles' => $user->getRoles(),
+        ];
+    }
+}
