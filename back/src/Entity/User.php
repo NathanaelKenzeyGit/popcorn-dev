@@ -4,11 +4,15 @@ namespace App\Entity;
 
 use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+// ? Vérifié par une requête avant l'insertion : le visiteur reçoit un message, pas une erreur SQL
+#[UniqueEntity(fields: ['email'], message: 'Un compte existe déjà avec cet e-mail.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -17,6 +21,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
+    #[Assert\NotBlank(message: 'Indiquez votre e-mail.')]
+    #[Assert\Email(message: 'Cet e-mail n\'est pas valide.')]
+    #[Assert\Length(max: 180, maxMessage: 'L\'e-mail ne doit pas dépasser {{ limit }} caractères.')]
     private ?string $email = null;
 
     /**
@@ -32,6 +39,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank(message: 'Choisissez un pseudo.')]
+    #[Assert\Length(min: 2, max: 50, minMessage: 'Le pseudo doit faire au moins {{ limit }} caractères.', maxMessage: 'Le pseudo ne doit pas dépasser {{ limit }} caractères.')]
     private ?string $nickname = null;
 
     #[ORM\Column]
@@ -108,7 +117,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $data = (array) $this;
         $data["\0" . self::class . "\0password"] = hash('crc32c', $this->password);
-        
+
         return $data;
     }
 

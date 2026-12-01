@@ -42,3 +42,27 @@ export type ContactErrors = {
     phone?: string;
     message?: string;
 };
+// ? La personne connectée, telle que l'API la renvoie
+export type User = {
+    id: number;
+    email: string;
+    nickname: string;
+    roles: string[];
+};
+// ? Ce que le formulaire de connexion envoie
+export type Credentials = {
+    email: string;
+    password: string;
+};
+// ? Ce que le formulaire d'inscription envoie (mêmes clés que le JSON lu par Symfony)
+export type Registration = {
+    email: string;
+    nickname: string;
+    password: string;
+};
+// ? Les messages du serveur, un par champ en faute (réponse 422)
+export type RegistrationErrors = {
+    email?: string;
+    nickname?: string;
+    password?: string;
+};
