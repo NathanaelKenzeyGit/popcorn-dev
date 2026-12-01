@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use Symfony\Component\Validator\Constraints as Assert;
 use App\Repository\RateRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\DBAL\Types\Types;
@@ -15,9 +16,13 @@ class Rate
     private ?int $id = null;
 
     #[ORM\Column(length: 80)]
+    #[Assert\NotBlank(message: "Veuillez indiquer le nom du tarif.")]
+    #[Assert\Length(max: 80, maxMessage: "Le nom du tarif ne doit pas dépasser {{ limit }} caractères.")]
     private ?string $label = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 5, scale: 2)]
+    #[Assert\NotNull(message: "Veuillez indiquer le prix.")]
+    #[Assert\Range(min: 0, max: 100, notInRangeMessage: "Le prix doit être compris entre {{ min }} et {{ max }} €.", invalidMessage: "Le prix doit être un nombre, par exemple 9.50.")]
     private ?string $price = null;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -33,7 +38,7 @@ class Rate
         return $this->label;
     }
 
-    public function setLabel(string $label): static
+    public function setLabel(?string $label): static
     {
         $this->label = $label;
 
@@ -45,7 +50,7 @@ class Rate
         return $this->price;
     }
 
-    public function setPrice(string $price): static
+    public function setPrice(?string $price): static
     {
         $this->price = $price;
 

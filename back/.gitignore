@@ -9,3 +9,5 @@
 /vendor/
 *.sql
 ###< symfony/framework-bundle ###
+/public/posters/*
+!/public/posters/.gitkeep

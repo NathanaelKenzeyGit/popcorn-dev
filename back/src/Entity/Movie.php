@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use Symfony\Component\Validator\Constraints as Assert;
 use App\Repository\MovieRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -17,18 +18,26 @@ class Movie
     private ?int $id = null;
 
     #[ORM\Column(length: 150)]
+    #[Assert\NotBlank(message: "Veuillez indiquer le titre du film.")]
+    #[Assert\Length(max: 150, maxMessage: 'Le titre ne doit pas dépasser {{ limit }} caractères.')]
     private ?string $title = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(message: "Veuillez indiquer le synopsis du film.")]
     private ?string $synopsis = null;
 
     #[ORM\Column(type: Types::SMALLINT)]
+    #[Assert\NotNull(message: "Veuillez indiquer la durée du film.")]
+    #[Assert\Range(min: 30, max: 600, notInRangeMessage: "La durée doit être comprise entre {{ min }} et {{ max }} minutes.")]
     private ?int $duration = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotNull(message: "Veuillez indiquer la date de sortie.")]
     private ?\DateTimeImmutable $releaseDate = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: "Veuillez indiquer le nom du réalisateur.")]
+    #[Assert\Length(max: 100, maxMessage: 'Le nom du réalisateur ne doit pas dépasser {{ limit }} caractères.')]
     private ?string $director = null;
 
     #[ORM\Column(length: 255, nullable: true)]
@@ -62,7 +71,7 @@ class Movie
         return $this->title;
     }
 
-    public function setTitle(string $title): static
+    public function setTitle(?string $title): static
     {
         $this->title = $title;
 
@@ -74,7 +83,7 @@ class Movie
         return $this->synopsis;
     }
 
-    public function setSynopsis(string $synopsis): static
+    public function setSynopsis(?string $synopsis): static
     {
         $this->synopsis = $synopsis;
 
@@ -86,7 +95,7 @@ class Movie
         return $this->duration;
     }
 
-    public function setDuration(int $duration): static
+    public function setDuration(?int $duration): static
     {
         $this->duration = $duration;
 
@@ -98,7 +107,7 @@ class Movie
         return $this->releaseDate;
     }
 
-    public function setReleaseDate(\DateTimeImmutable $releaseDate): static
+    public function setReleaseDate(?\DateTimeImmutable $releaseDate): static
     {
         $this->releaseDate = $releaseDate;
 
@@ -110,7 +119,7 @@ class Movie
         return $this->director;
     }
 
-    public function setDirector(string $director): static
+    public function setDirector(?string $director): static
     {
         $this->director = $director;
 
