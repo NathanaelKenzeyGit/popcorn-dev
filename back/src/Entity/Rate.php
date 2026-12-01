@@ -62,7 +62,7 @@ class Rate
         return $this->conditions;
     }
 
-    public function setConditions(string $conditions): static
+    public function setConditions(?string $conditions): static
     {
         $this->conditions = $conditions;
 
