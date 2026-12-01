@@ -43,11 +43,11 @@ function Navbar() {
                         </li>
                     ))}
                 </ul>
-                // ? Quand on sait qui est connecté : son pseudo et la déconnexion, sinon le lien de connexion
+                {/* ? Quand on sait qui est connecté : son pseudo et la déconnexion, sinon le lien de connexion */}
                 {!loading &&
                     (user ? (
                         <div className="flex items-center gap-2">
-                            // ? Le lien vers la gestion, seulement pour le gérant (le serveur vérifie aussi)
+                            {/* ? Le lien vers la gestion, seulement pour le gérant (le serveur vérifie aussi) */}
                             {user.roles.includes("ROLE_MANAGER") && (
                                 <Link to="/gestion/seances" className="btn btn-ghost btn-sm">
                                     Gestion
