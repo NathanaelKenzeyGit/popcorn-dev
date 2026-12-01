@@ -9,6 +9,8 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ProtectedRoute from "./auth/ProtectedRoute";
+import AdminScreenings from "./pages/AdminScreenings";
 function App() {
     return (
         <div className="flex flex-col min-h-screen">
@@ -23,6 +25,14 @@ function App() {
                     <Route path="contact" element={<Contact />} />
                     <Route path="connexion" element={<Login />} />
                     <Route path="inscription" element={<Register />} />
+                    <Route
+                        path="gestion/seances"
+                        element={
+                            <ProtectedRoute role="ROLE_MANAGER">
+                                <AdminScreenings />
+                            </ProtectedRoute>
+                        }
+                    />
                     <Route path="*" element={<p>Page introuvable</p>} />
                 </Routes>
             </main>
