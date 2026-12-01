@@ -47,7 +47,7 @@ function Navbar() {
                 {!loading &&
                     (user ? (
                         <div className="flex items-center gap-2">
-                            <span>{user.nickname}</span>
+                            <span className="badge badge-primary badge-outline">{user.nickname}</span>
                             <button type="button" className="btn btn-ghost btn-sm" onClick={logoutUser}>
                                 Se déconnecter
                             </button>
