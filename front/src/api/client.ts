@@ -37,7 +37,10 @@ export async function apiCall<T>(url: string, options: RequestInit = {}): Promis
         }
         throw new ApiError(response.status, message, errors);
     }
-
+    // ? 204 : réussi, mais pas de corps à lire (la déconnexion)
+    if (response.status === 204) {
+        return undefined as T;
+    }
     // ? Lit le corps de la réponse et le transforme en objet JS
     return response.json();
 }

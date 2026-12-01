@@ -4,7 +4,8 @@ import { Link, useNavigate } from "react-router";
 import { apiCall, ApiError } from "../api/client";
 import Alert from "../components/Alert";
 import Field from "../components/Field";
-import type { Credentials, User } from "../types";
+import type { Credentials } from "../types";
+import { useAuth } from "../auth/useAuth";
 
 const emptyCredentials: Credentials = { email: "", password: "" };
 
@@ -12,6 +13,8 @@ function Login() {
     const [fields, setFields] = useState<Credentials>(emptyCredentials);
     const [error, setError] = useState("");
     const [sending, setSending] = useState(false);
+    // ? Pour mettre à jour la personne connectée dans tout le site après la connexion
+    const { refreshUser } = useAuth();
     // ? Pour changer de page après la connexion
     const navigate = useNavigate();
 
@@ -21,8 +24,10 @@ function Login() {
         setError("");
 
         try {
-            // ? Le serveur répond avec la personne connectée et pose le cookie de session
-            await apiCall<User>("/api/login", { method: "POST", body: JSON.stringify(fields) });
+            // ? Le serveur vérifie les identifiants et pose le cookie de session
+            await apiCall("/api/login", { method: "POST", body: JSON.stringify(fields) });
+            // ? On redemande qui est connecté avant de changer de page : la navbar affiche déjà le pseudo
+            await refreshUser();
             navigate("/");
         } catch (caught) {
             // ? 401 : identifiants faux ou trop d'essais, le serveur donne le message ; le reste : une panne
