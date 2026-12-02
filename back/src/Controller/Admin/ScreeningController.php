@@ -75,6 +75,40 @@ class ScreeningController extends ApiController
         return new Response(null, 204);
     }
 
+    // ? PUT /api/admin/screenings/{id} : le gérant corrige une séance (heure, salle, film, version)
+    #[Route("/{id}", requirements: ["id" => "\d+"], methods: ["PUT"])]
+    public function updateScreening(int $id, Request $request): JsonResponse
+    {
+        // ? find() rend la séance, ou null si aucun id ne correspond
+        $screening = $this->screeningRepository->find($id);
+        if ($screening === null) {
+            // ? 404 commun à l'API, écrit dans ApiController
+            return $this->createNotFoundResponse("Cette séance n'existe pas.");
+        }
+
+        // ? Les nouvelles valeurs du JSON écrasent les anciennes, dans le même objet (même id)
+        $this->fillScreeningFromData($screening, $request->getPayload());
+
+        // ? Les règles écrites dans Screening (#[Assert\...]) : 422 si l'une n'est pas respectée
+        $violations = $this->validator->validate($screening);
+        $rejection = $this->rejectIfEntityInvalid($violations);
+        if ($rejection !== null) {
+            return $rejection;
+        }
+
+        // ? La salle doit être libre au nouvel horaire ; la séance ne se bloque pas elle-même (RoomSchedule l'ignore)
+        $rejection = $this->rejectIfScreeningOverlaps($screening);
+        if ($rejection !== null) {
+            return $rejection;
+        }
+
+        // ? Pas de persist : Doctrine suit déjà cette séance depuis find() ; flush envoie l'UPDATE
+        $this->entityManager->flush();
+
+        // ? 200 par défaut : modification réussie, la séance à jour en retour
+        return $this->json($screening->toArray());
+    }
+
     // ? Recopie le JSON reçu dans la séance
     // ? Une valeur absente ou illisible devient null : ce sont les #[Assert] de Screening qui la refusent (422)
 
