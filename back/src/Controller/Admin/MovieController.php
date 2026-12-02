@@ -174,4 +174,22 @@ class MovieController extends ApiController
         }
         $movie->setReleaseDate($releaseDate);
     }
+
+    // ? Tous les films, même sans séance : un film tout juste créé doit pouvoir être programmé
+    // ? (la liste publique /api/movies ne rend que les films à l'affiche)
+    // ? Même adresse que createMovie, mais GET : le routeur les distingue par la méthode HTTP
+    #[Route("", methods: ["GET"])]
+    public function listMovies(): JsonResponse
+    {
+        // ? findBy([critères], [tri]) : aucun critère, triés par titre de A à Z
+        $movies = $this->movieRepository->findBy([], ["title" => "ASC"]);
+
+        // ? Chaque film en tableau, comme dans le MovieController public
+        $data = [];
+        foreach ($movies as $movie) {
+            $data[] = $movie->toArray();
+        }
+
+        return $this->json($data);
+    }
 }
