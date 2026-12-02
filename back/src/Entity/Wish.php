@@ -22,7 +22,7 @@ class Wish
     private ?User $user = null;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Movie $movie = null;
 
     public function getId(): ?int
