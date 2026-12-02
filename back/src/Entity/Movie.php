@@ -205,7 +205,7 @@ class Movie
             'duration' => $this->duration,
             'releaseDate' => $this->releaseDate->format('Y-m-d'),
             'director' => $this->director,
-            'poster' => $this->poster,
+            'poster' => $this->poster !== null ? '/posters/' . $this->poster : null,
             'genres' => $genres,
         ];
     }

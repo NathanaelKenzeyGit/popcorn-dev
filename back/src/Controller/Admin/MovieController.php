@@ -6,12 +6,14 @@ use App\Controller\ApiController;
 use App\Entity\Movie;
 use App\Repository\MovieRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 #[Route("/api/admin/movies")]
@@ -98,6 +100,60 @@ class MovieController extends ApiController
         return new Response(null, 204);
     }
 
+    // ? multipart/form-data : un fichier ne voyage pas en JSON
+    // ? POST et pas PUT : PHP ne lit les fichiers envoyés ($request->files) qu'en POST
+    #[Route("/{id}/poster", requirements: ["id" => "\d+"], methods: ["POST"])]
+    public function uploadMoviePoster(int $id, Request $request): JsonResponse
+    {
+        // ? find() rend le film, ou null si aucun id ne correspond
+        /** @var Movie|null $movie */
+        $movie = $this->movieRepository->find($id);
+        if ($movie === null) {
+            // ? 404 commun à l'API, écrit dans ApiController
+            return $this->createNotFoundResponse("Ce film n'existe pas.");
+        }
+
+        // ? Les fichiers arrivent dans $request->files, pas dans getPayload()
+        // ? "poster" = le name de l'<input type="file"> du formulaire (et le -F poster= du curl)
+        // ? Rend un UploadedFile, ou null si aucun fichier n'a été envoyé
+        /** @var UploadedFile|null $file */
+        $file = $request->files->get("poster");
+
+        // ? On valide la valeur $file avec une liste de contraintes (pas d'attributs ici : ce n'est pas une entité)
+        $violations = $this->validator->validate($file, [
+            // ? File laisse passer null : NotNull refuse l'envoi sans image
+            new Assert\NotNull(message: "Veuillez choisir une image."),
+            // ? Taille et type réel, lu dans le contenu du fichier et pas dans son nom
+            new Assert\File(
+                maxSize: "2M",
+                mimeTypes: ["image/jpeg", "image/png", "image/webp"],
+                maxSizeMessage: "Veuillez choisir une image de 2 Mo maximum.",
+                mimeTypesMessage: "Veuillez choisir une image JPEG, PNG ou WebP.",
+            ),
+        ]);
+
+        // ? Une seule erreur à afficher : la première, rangée sous la clé "poster" du formulaire
+        if (count($violations) > 0) {
+            return $this->json(["errors" => ["poster" => $violations[0]->getMessage()]], 422);
+        }
+
+        // ? Le serveur choisit le nom, jamais celui du client (../, espaces, écrasement d'un autre fichier)
+        // ? id du film + 12 caractères aléatoires + extension déduite du contenu
+        $fileName = $movie->getId() . "-" . bin2hex(random_bytes(6)) . "." . $file->guessExtension();
+
+        // ? kernel.project_dir = le dossier back/ ; public/ est servi tel quel par le serveur web
+        $folder = $this->getParameter("kernel.project_dir") . "/public/posters";
+
+        // ? Sort le fichier du dossier temporaire de PHP (effacé en fin de requête) pour le ranger
+        $file->move($folder, $fileName);
+
+        // ? On garde en base le nom seul ; pas de persist : le film vient de find(), Doctrine le suit déjà
+        $movie->setPoster($fileName);
+        $this->entityManager->flush();
+
+        // ? 200 avec le film : le front reçoit tout de suite l'adresse de l'affiche
+        return $this->json($movie->toArray());
+    }
 
     // ? Recopie le JSON reçu dans le film ; une valeur absente ou illisible est refusée ensuite par les #[Assert] de Movie
     private function fillMovieFromData(Movie $movie, InputBag $payload): void
