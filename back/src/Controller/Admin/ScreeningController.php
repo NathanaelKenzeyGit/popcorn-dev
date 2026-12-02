@@ -15,6 +15,7 @@ use App\Entity\Screening;
 use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 #[Route("/api/admin/screenings")]
 #[IsGranted("ROLE_MANAGER")]
@@ -55,6 +56,25 @@ class ScreeningController extends ApiController
         // ? 201 Created : la ressource a été créée
         return $this->json($screening->toArray(), 201);
     }
+
+    // ? DELETE /api/admin/screenings/{id} : le gérant retire une séance du programme
+    #[Route("/{id}", requirements: ["id" => "\d+"], methods: ["DELETE"])]
+    public function deleteScreening(int $id): Response
+    {
+        // ? find() rend la séance, ou null si aucun id ne correspond
+        $screening = $this->screeningRepository->find($id);
+        if ($screening === null) {
+            return $this->createNotFoundResponse("Cette séance n'existe pas.");
+        }
+
+        // ? remove : Doctrine la marque « à supprimer » ; flush : le DELETE part en base
+        $this->entityManager->remove($screening);
+        $this->entityManager->flush();
+
+        // ? 204 No Content : supprimée, rien à renvoyer
+        return new Response(null, 204);
+    }
+
     // ? Recopie le JSON reçu dans la séance
     // ? Une valeur absente ou illisible devient null : ce sont les #[Assert] de Screening qui la refusent (422)
 
