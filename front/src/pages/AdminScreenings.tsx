@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { apiCall } from "../api/client";
 import Alert from "../components/Alert";
 import type { Movie, Room, Screening } from "../types";
+import VersionBadge from "../components/VersionBadge";
+import { formatScreening } from "../dates";
 
 function AdminScreenings() {
     // ? null : pas encore reçu ; sert à afficher « Chargement… »
@@ -41,9 +43,6 @@ function AdminScreenings() {
         // ? Tableau de dépendances : au premier affichage, puis à chaque changement de reloadCount
     }, [reloadCount]);
 
-    // ? Provisoire : vérifier dans la console du navigateur ce qui est reçu
-    console.log(screenings, movies, rooms);
-
     if (loadError) {
         return <Alert type="error">Les séances n'ont pas pu être chargées. Réessayez plus tard.</Alert>;
     }
@@ -53,6 +52,47 @@ function AdminScreenings() {
     return (
         <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
             <h1 className="page-title">Gestion des séances</h1>
+            {screenings.length === 0 ? (
+                <p>Aucune séance cette semaine.</p>
+            ) : (
+                <div className="overflow-x-auto">
+                    <table className="table">
+                        <thead>
+                            <tr>
+                                <th>Film</th>
+                                <th>Salle</th>
+                                <th>Date</th>
+                                <th>Version</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {screenings.map((screening) => (
+                                <tr key={screening.id}>
+                                    <td>{screening.movie.title}</td>
+                                    <td>{screening.room.name}</td>
+                                    <td>
+                                        <time dateTime={screening.startsAt}>
+                                            {formatScreening.format(new Date(screening.startsAt))}
+                                        </time>
+                                    </td>
+                                    <td>
+                                        <VersionBadge version={screening.version} />
+                                    </td>
+                                    <td className="flex gap-2">
+                                        <button type="button" className="btn btn-ghost btn-sm">
+                                            Modifier
+                                        </button>
+                                        <button type="button" className="btn btn-ghost btn-sm">
+                                            Supprimer
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
         </section>
     );
 }
