@@ -44,6 +44,33 @@ class MovieController extends ApiController
         return $this->json($movie->toArray(), 201);
     }
 
+    // ? PUT /api/admin/movies/{id} : le gérant corrige la fiche d'un film
+    #[Route("/{id}", requirements: ["id" => "\d+"], methods: ["PUT"])]
+    public function updateMovie(int $id, Request $request): JsonResponse
+    {
+        // ? find() rend le film, ou null si aucun id ne correspond
+        $movie = $this->movieRepository->find($id);
+        if ($movie === null) {
+            // ? 404 commun à l'API, écrit dans ApiController
+            return $this->createNotFoundResponse("Ce film n'existe pas.");
+        }
+
+        // ? Les nouvelles valeurs du JSON écrasent les anciennes, dans le même objet (même id)
+        $this->fillMovieFromData($movie, $request->getPayload());
+
+        // ? Les règles écrites dans Movie (#[Assert\...]) : 422 si l'une n'est pas respectée
+        $violations = $this->validator->validate($movie);
+        $rejection = $this->rejectIfEntityInvalid($violations);
+        if ($rejection !== null) {
+            return $rejection;
+        }
+
+        // ? Pas de persist : Doctrine suit déjà ce film depuis find() ; flush envoie l'UPDATE
+        $this->entityManager->flush();
+
+        // ? 200 par défaut : modification réussie, le film à jour en retour
+        return $this->json($movie->toArray());
+    }
 
     // ? Recopie le JSON reçu dans le film ; une valeur absente ou illisible est refusée ensuite par les #[Assert] de Movie
     private function fillMovieFromData(Movie $movie, InputBag $payload): void
