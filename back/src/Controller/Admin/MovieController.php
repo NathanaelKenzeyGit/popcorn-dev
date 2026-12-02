@@ -5,11 +5,11 @@ namespace App\Controller\Admin;
 use App\Controller\ApiController;
 use App\Entity\Movie;
 use App\Repository\MovieRepository;
-use App\Repository\WishRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -20,7 +20,6 @@ class MovieController extends ApiController
 {
     public function __construct(
         private MovieRepository $movieRepository,
-        private WishRepository $wishRepository,
         private ValidatorInterface $validator,
         private EntityManagerInterface $entityManager,
     ) {}
@@ -49,6 +48,7 @@ class MovieController extends ApiController
     public function updateMovie(int $id, Request $request): JsonResponse
     {
         // ? find() rend le film, ou null si aucun id ne correspond
+        /** @var Movie|null $movie */
         $movie = $this->movieRepository->find($id);
         if ($movie === null) {
             // ? 404 commun à l'API, écrit dans ApiController
@@ -71,6 +71,33 @@ class MovieController extends ApiController
         // ? 200 par défaut : modification réussie, le film à jour en retour
         return $this->json($movie->toArray());
     }
+
+    // ? DELETE /api/admin/movies/{id} : le gérant retire un film du catalogue
+    #[Route("/{id}", requirements: ["id" => "\d+"], methods: ["DELETE"])]
+    public function deleteMovie(int $id): Response
+    {
+        // ? find() rend le film, ou null si aucun id ne correspond
+        /** @var Movie|null $movie */
+        $movie = $this->movieRepository->find($id);
+        if ($movie === null) {
+            // ? 404 commun à l'API, écrit dans ApiController
+            return $this->createNotFoundResponse("Ce film n'existe pas.");
+        }
+
+        // ? Un film programmé ne disparaît pas : ses séances sont publiques (409 Conflict)
+        if ($movie->getScreenings()->count() > 0) {
+            return $this->json(["error" => "Ce film a encore des séances. Veuillez d'abord les supprimer."], 409);
+        }
+
+        // ? remove : Doctrine le marque « à supprimer » ; flush : le DELETE part en base
+        // ? Les envies qui le visent partent avec lui (ON DELETE CASCADE sur wish.movie_id)
+        $this->entityManager->remove($movie);
+        $this->entityManager->flush();
+
+        // ? 204 No Content : supprimé, rien à renvoyer
+        return new Response(null, 204);
+    }
+
 
     // ? Recopie le JSON reçu dans le film ; une valeur absente ou illisible est refusée ensuite par les #[Assert] de Movie
     private function fillMovieFromData(Movie $movie, InputBag $payload): void
