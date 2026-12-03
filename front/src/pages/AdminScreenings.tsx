@@ -66,10 +66,41 @@ function AdminScreenings() {
     if (screenings === null) {
         return <p>Chargement…</p>;
     }
+
+    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setSending(true);
+        setError("");
+        setErrors({});
+
+        try {
+            // ? Envoie la nouvelle séance ; le serveur la valide (champs, chevauchement).
+            await apiCall("/api/admin/screenings", {
+                method: "POST",
+                body: JSON.stringify({
+                    movieId: Number(fields.movieId),
+                    roomId: Number(fields.roomId),
+                    startsAt: fields.startsAt,
+                    version: fields.version,
+                }),
+            });
+            setFields(emptyScreening);
+            setReloadCount(reloadCount + 1);
+        } catch (caught) {
+            // ? 422 : un message par champ fautif ; le reste : une panne
+            if (caught instanceof ApiError && caught.status === 422) {
+                setErrors(caught.errors);
+            } else {
+                setError("L'enregistrement a échoué. Réessayez plus tard.");
+            }
+        } finally {
+            setSending(false);
+        }
+    }
     return (
         <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
             <h1 className="page-title">Gestion des séances</h1>
-            <form className="flex flex-col gap-4" noValidate>
+            <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
                 {error && <Alert type="error">{error}</Alert>}
                 <h2 className="section-title">Ajouter une séance</h2>
                 <Field id="movie" label="Film" error={errors.movie}>
