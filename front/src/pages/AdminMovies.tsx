@@ -1,9 +1,27 @@
 import { useState, useEffect } from "react";
 import type { Movie } from "../types";
 import Alert from "../components/Alert";
-import { apiCall } from "../api/client";
+import { apiCall, ApiError } from "../api/client";
+import type { SubmitEvent } from "react";
+import Field from "../components/Field";
+
+type MovieForm = {
+    title: string;
+    synopsis: string;
+    director: string;
+    duration: string;
+    releaseDate: string;
+};
+
+const emptyMovie: MovieForm = { title: "", synopsis: "", director: "", duration: "", releaseDate: "" };
 
 function AdminMovies() {
+    const [fields, setFields] = useState<MovieForm>(emptyMovie);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [error, setError] = useState("");
+    const [sending, setSending] = useState(false);
+    const [editingId, setEditingId] = useState<number | null>(null);
+
     const [movies, setMovies] = useState<Movie[] | null>(null);
 
     const [loadError, setLoadError] = useState(false);
@@ -32,15 +50,143 @@ function AdminMovies() {
         // ? Tableau de dépendances : au premier affichage, puis à chaque changement de reloadCount
     }, [reloadCount]);
 
+    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setSending(true);
+        setError("");
+        setErrors({});
+
+        try {
+            const body = JSON.stringify({
+                title: fields.title,
+                synopsis: fields.synopsis,
+                director: fields.director,
+                duration: Number(fields.duration),
+                releaseDate: fields.releaseDate,
+            });
+
+            // ? Envoie le film ; le serveur la valide champ par champ.
+            if (editingId === null) {
+                await apiCall("/api/admin/movies", {
+                    method: "POST",
+                    body,
+                });
+            } else {
+                await apiCall(`/api/admin/movies/${editingId}`, { method: "PUT", body });
+            }
+
+            setFields(emptyMovie);
+            setEditingId(null);
+            setReloadCount(reloadCount + 1);
+        } catch (caught) {
+            // ? 422 : un message par champ fautif ; le reste : une panne
+            if (caught instanceof ApiError && caught.status === 422) {
+                setErrors(caught.errors);
+            } else {
+                setError("L'enregistrement a échoué. Réessayez plus tard.");
+            }
+        } finally {
+            setSending(false);
+        }
+    }
+
+    function startEditing(movie: Movie) {
+        setFields({
+            title: movie.title,
+            synopsis: movie.synopsis,
+            director: movie.director,
+            duration: String(movie.duration),
+            releaseDate: movie.releaseDate,
+        });
+        setEditingId(movie.id);
+        setErrors({});
+        setError("");
+    }
+
+    function cancelEditing() {
+        setFields(emptyMovie);
+        setEditingId(null);
+        setErrors({});
+        setError("");
+    }
+
     if (loadError) {
         return <Alert type="error">Les films n'ont pas pu être chargés. Réessayez plus tard.</Alert>;
     }
     if (movies === null) {
         return <p>Chargement…</p>;
     }
+
     return (
         <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
             <h1 className="page-title">Gestion des films</h1>
+            <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
+                {error && <Alert type="error">{error}</Alert>}
+                <h2 className="section-title">{editingId === null ? "Ajouter un film" : "Modifier le film"}</h2>
+                {/* ? Titre : un champ texte ; id identique sur Field et input pour relier le label */}
+                <Field id="title" label="Titre" error={errors.title}>
+                    <input
+                        type="text"
+                        id="title"
+                        className="input"
+                        value={fields.title}
+                        onChange={(event) => setFields({ ...fields, title: event.target.value })}
+                    />
+                </Field>
+                {/* ? Réalisateur : même forme, seule la clé change */}
+                <Field id="director" label="Réalisateur" error={errors.director}>
+                    <input
+                        type="text"
+                        id="director"
+                        className="input"
+                        value={fields.director}
+                        onChange={(event) => setFields({ ...fields, director: event.target.value })}
+                    />
+                </Field>
+                {/* ? Durée : type="number" donne le clavier numérique, mais la valeur reste du texte (Number() à l'envoi) */}
+                <Field id="duration" label="Durée (minutes)" error={errors.duration}>
+                    <input
+                        type="number"
+                        id="duration"
+                        className="input"
+                        value={fields.duration}
+                        onChange={(event) => setFields({ ...fields, duration: event.target.value })}
+                    />
+                </Field>
+                {/* ? Sortie : type="date" affiche un calendrier et rend "AAAA-MM-JJ", le format attendu par le serveur */}
+                <Field id="releaseDate" label="Date de sortie" error={errors.releaseDate}>
+                    <input
+                        type="date"
+                        id="releaseDate"
+                        className="input"
+                        value={fields.releaseDate}
+                        onChange={(event) => setFields({ ...fields, releaseDate: event.target.value })}
+                    />
+                </Field>
+                {/* ? Synopsis : textarea pour un texte long ; elle se ferme seule, c'est value qui porte le texte */}
+                <Field id="synopsis" label="Synopsis" error={errors.synopsis}>
+                    <textarea
+                        id="synopsis"
+                        className="textarea"
+                        rows={4}
+                        value={fields.synopsis}
+                        onChange={(event) => setFields({ ...fields, synopsis: event.target.value })}
+                    />
+                </Field>
+                <div className="flex gap-2">
+                    {/* ? disabled pendant l'envoi : empêche d'enregistrer deux fois le même film */}
+                    <button type="submit" className="btn btn-primary" disabled={sending}>
+                        {sending ? "Enregistrement…" : "Enregistrer"}
+                    </button>
+                    {/* ? && : « Annuler » n'existe qu'en mode Modification */}
+                    {/* ? type="button" : sinon le clic soumettrait le formulaire et enregistrerait */}
+                    {editingId !== null && (
+                        <button type="button" className="btn btn-ghost" onClick={cancelEditing}>
+                            Annuler
+                        </button>
+                    )}
+                </div>
+            </form>
             <div className="overflow-x-auto">
                 <table className="table">
                     <thead>
@@ -59,7 +205,16 @@ function AdminMovies() {
                                 <td>{movie.director}</td>
                                 <td>{movie.duration} min</td>
                                 <td>{movie.releaseDate}</td>
-                                <td></td>
+                                <td className="flex gap-2">
+                                    {/* ? Fonction fléchée : startEditing attend le clic au lieu de s'exécuter à l'affichage */}
+                                    <button
+                                        type="button"
+                                        className="btn btn-ghost btn-sm"
+                                        onClick={() => startEditing(movie)}
+                                    >
+                                        Modifier
+                                    </button>
+                                </td>
                             </tr>
                         ))}
                     </tbody>
