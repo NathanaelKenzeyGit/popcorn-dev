@@ -31,6 +31,7 @@ function AdminScreenings() {
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [error, setError] = useState("");
     const [sending, setSending] = useState(false);
+    const [editingId, setEditingId] = useState<number | null>(null);
 
     useEffect(() => {
         let ignore = false;
@@ -74,17 +75,25 @@ function AdminScreenings() {
         setErrors({});
 
         try {
-            // ? Envoie la nouvelle séance ; le serveur la valide (champs, chevauchement).
-            await apiCall("/api/admin/screenings", {
-                method: "POST",
-                body: JSON.stringify({
-                    movieId: Number(fields.movieId),
-                    roomId: Number(fields.roomId),
-                    startsAt: fields.startsAt,
-                    version: fields.version,
-                }),
+            const body = JSON.stringify({
+                movieId: Number(fields.movieId),
+                roomId: Number(fields.roomId),
+                startsAt: fields.startsAt,
+                version: fields.version,
             });
+
+            // ? Envoie la nouvelle séance ; le serveur la valide (champs, chevauchement).
+            if (editingId === null) {
+                await apiCall("/api/admin/screenings", {
+                    method: "POST",
+                    body,
+                });
+            } else {
+                await apiCall(`/api/admin/screenings/${editingId}`, { method: "PUT", body });
+            }
+
             setFields(emptyScreening);
+            setEditingId(null);
             setReloadCount(reloadCount + 1);
         } catch (caught) {
             // ? 422 : un message par champ fautif ; le reste : une panne
@@ -97,12 +106,32 @@ function AdminScreenings() {
             setSending(false);
         }
     }
+
+    function startEditing(screening: Screening) {
+        setFields({
+            movieId: String(screening.movie.id),
+            roomId: String(screening.room.id),
+            startsAt: screening.startsAt.slice(0, 16),
+            version: screening.version,
+        });
+        setEditingId(screening.id);
+        setErrors({});
+        setError("");
+    }
+
+    function cancelEditing() {
+        setFields(emptyScreening);
+        setEditingId(null);
+        setErrors({});
+        setError("");
+    }
+
     return (
         <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
             <h1 className="page-title">Gestion des séances</h1>
             <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
                 {error && <Alert type="error">{error}</Alert>}
-                <h2 className="section-title">Ajouter une séance</h2>
+                <h2 className="section-title">{editingId === null ? "Ajouter une séance" : "Modifier la séance"}</h2>
                 <Field id="movie" label="Film" error={errors.movie}>
                     <select
                         className="select"
@@ -153,9 +182,19 @@ function AdminScreenings() {
                         <option value="VOSTFR">VOSTFR</option>
                     </select>
                 </Field>
-                <button type="submit" className="btn btn-primary self-start" disabled={sending}>
-                    {sending ? "Enregistrement…" : "Enregistrer"}
-                </button>
+                {/* ? Les deux boutons côte à côte */}
+                <div className="flex gap-2">
+                    <button type="submit" className="btn btn-primary" disabled={sending}>
+                        {sending ? "Enregistrement…" : "Enregistrer"}
+                    </button>
+                    {/* ? && : « Annuler » n'existe qu'en mode Modification */}
+                    {/* ? type="button" : sinon le clic soumettrait le formulaire et enregistrerait */}
+                    {editingId !== null && (
+                        <button type="button" className="btn btn-ghost" onClick={cancelEditing}>
+                            Annuler
+                        </button>
+                    )}
+                </div>
             </form>
             {screenings.length === 0 ? (
                 <p>Aucune séance cette semaine.</p>
@@ -185,7 +224,11 @@ function AdminScreenings() {
                                         <VersionBadge version={screening.version} />
                                     </td>
                                     <td className="flex gap-2">
-                                        <button type="button" className="btn btn-ghost btn-sm">
+                                        <button
+                                            type="button"
+                                            className="btn btn-ghost btn-sm"
+                                            onClick={() => startEditing(screening)}
+                                        >
                                             Modifier
                                         </button>
                                         <button type="button" className="btn btn-ghost btn-sm">
