@@ -11,6 +11,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import AdminScreenings from "./pages/AdminScreenings";
+import AdminMovies from "./pages/AdminMovies";
 function App() {
     return (
         <div className="flex flex-col min-h-screen">
@@ -30,6 +31,14 @@ function App() {
                         element={
                             <ProtectedRoute role="ROLE_MANAGER">
                                 <AdminScreenings />
+                            </ProtectedRoute>
+                        }
+                    />{" "}
+                    <Route
+                        path="gestion/films"
+                        element={
+                            <ProtectedRoute role="ROLE_MANAGER">
+                                <AdminMovies />
                             </ProtectedRoute>
                         }
                     />
