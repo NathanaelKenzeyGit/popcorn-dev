@@ -1,9 +1,20 @@
 import { useEffect, useState } from "react";
-import { apiCall } from "../api/client";
+import { apiCall, ApiError } from "../api/client";
 import Alert from "../components/Alert";
 import type { Movie, Room, Screening } from "../types";
 import VersionBadge from "../components/VersionBadge";
 import { formatScreening } from "../dates";
+import Field from "../components/Field";
+import type { SubmitEvent } from "react";
+
+type ScreeningForm = {
+    movieId: string;
+    roomId: string;
+    startsAt: string;
+    version: string;
+};
+
+const emptyScreening: ScreeningForm = { movieId: "", roomId: "", startsAt: "", version: "VF" };
 
 function AdminScreenings() {
     // ? null : pas encore reçu ; sert à afficher « Chargement… »
@@ -14,6 +25,12 @@ function AdminScreenings() {
     const [loadError, setLoadError] = useState(false);
     // ? Augmenté après chaque écriture : relance le useEffect, qui relit les listes
     const [reloadCount, setReloadCount] = useState(0);
+
+    // ? Ce que le gérant tape dans le formulaire ; part de la valeur vide
+    const [fields, setFields] = useState<ScreeningForm>(emptyScreening);
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [error, setError] = useState("");
+    const [sending, setSending] = useState(false);
 
     useEffect(() => {
         let ignore = false;
@@ -52,6 +69,63 @@ function AdminScreenings() {
     return (
         <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
             <h1 className="page-title">Gestion des séances</h1>
+            <form className="flex flex-col gap-4" noValidate>
+                {error && <Alert type="error">{error}</Alert>}
+                <h2 className="section-title">Ajouter une séance</h2>
+                <Field id="movie" label="Film" error={errors.movie}>
+                    <select
+                        className="select"
+                        id="movie"
+                        value={fields.movieId}
+                        onChange={(event) => setFields({ ...fields, movieId: event.target.value })}
+                    >
+                        <option value="">Choisir un film</option>
+                        {movies.map((movie) => (
+                            <option key={movie.id} value={movie.id}>
+                                {movie.title}
+                            </option>
+                        ))}
+                    </select>
+                </Field>
+                <Field id="room" label="Salle" error={errors.room}>
+                    <select
+                        className="select"
+                        id="room"
+                        value={fields.roomId}
+                        onChange={(event) => setFields({ ...fields, roomId: event.target.value })}
+                    >
+                        <option value="">Choisir une salle</option>
+                        {rooms.map((room) => (
+                            <option key={room.id} value={room.id}>
+                                {room.name}
+                            </option>
+                        ))}
+                    </select>
+                </Field>
+                <Field id="startsAt" label="Début" error={errors.startsAt}>
+                    <input
+                        type="datetime-local"
+                        id="startsAt"
+                        className="input"
+                        value={fields.startsAt}
+                        onChange={(event) => setFields({ ...fields, startsAt: event.target.value })}
+                    />
+                </Field>
+                <Field id="version" label="Version" error={errors.version}>
+                    <select
+                        className="select"
+                        id="version"
+                        value={fields.version}
+                        onChange={(event) => setFields({ ...fields, version: event.target.value })}
+                    >
+                        <option value="VF">VF</option>
+                        <option value="VOSTFR">VOSTFR</option>
+                    </select>
+                </Field>
+                <button type="submit" className="btn btn-primary self-start" disabled={sending}>
+                    {sending ? "Enregistrement…" : "Enregistrer"}
+                </button>
+            </form>
             {screenings.length === 0 ? (
                 <p>Aucune séance cette semaine.</p>
             ) : (
