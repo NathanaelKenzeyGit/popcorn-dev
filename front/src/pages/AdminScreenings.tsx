@@ -6,6 +6,7 @@ import VersionBadge from "../components/VersionBadge";
 import { formatScreening } from "../dates";
 import Field from "../components/Field";
 import type { SubmitEvent } from "react";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 type ScreeningForm = {
     movieId: string;
@@ -32,7 +33,7 @@ function AdminScreenings() {
     const [error, setError] = useState("");
     const [sending, setSending] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
-
+    const [screeningToDelete, setScreeningToDelete] = useState<Screening | null>(null);
     useEffect(() => {
         let ignore = false;
 
@@ -124,6 +125,22 @@ function AdminScreenings() {
         setEditingId(null);
         setErrors({});
         setError("");
+    }
+    async function confirmDelete() {
+        if (screeningToDelete === null) {
+            return;
+        }
+        try {
+            await apiCall(`/api/admin/screenings/${screeningToDelete.id}`, { method: "DELETE" });
+            if (editingId === screeningToDelete.id) {
+                cancelEditing();
+            }
+        } catch {
+            setError("La suppression a échoué. Réessayez plus tard.");
+        } finally {
+            setReloadCount(reloadCount + 1);
+            setScreeningToDelete(null);
+        }
     }
 
     return (
@@ -231,7 +248,11 @@ function AdminScreenings() {
                                         >
                                             Modifier
                                         </button>
-                                        <button type="button" className="btn btn-ghost btn-sm">
+                                        <button
+                                            type="button"
+                                            className="btn btn-ghost btn-sm"
+                                            onClick={() => setScreeningToDelete(screening)}
+                                        >
                                             Supprimer
                                         </button>
                                     </td>
@@ -241,6 +262,18 @@ function AdminScreenings() {
                     </table>
                 </div>
             )}
+            <ConfirmDialog
+                open={screeningToDelete !== null}
+                title="Supprimer la séance ?"
+                onConfirm={confirmDelete}
+                onCancel={() => setScreeningToDelete(null)}
+            >
+                {screeningToDelete && (
+                    <>
+                        {screeningToDelete.movie.title}, {formatScreening.format(new Date(screeningToDelete.startsAt))}
+                    </>
+                )}
+            </ConfirmDialog>
         </section>
     );
 }
