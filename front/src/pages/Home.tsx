@@ -82,6 +82,9 @@ function HomeContent({ movies, rooms, error }: HomeContentProps) {
 
     return (
         <>
+            <title>Popcorn · Cinéma indépendant à Lyon</title>
+            <meta name="description" content="Le cinéma indépendant du quartier : deux salles, des films choisis." />
+
             <StatsBanner stats={stats} />
 
             <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">

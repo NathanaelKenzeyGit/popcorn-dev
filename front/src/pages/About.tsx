@@ -13,7 +13,7 @@ function About() {
     useEffect(() => {
         let ignore = false;
 
-        async function loadHome() {
+        async function loadAbout() {
             try {
                 const receivedRooms = await apiCall<Room[]>("/api/rooms");
                 if (ignore) return;
@@ -23,7 +23,7 @@ function About() {
             }
         }
 
-        loadHome();
+        loadAbout();
         // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
         return () => {
             ignore = true;
@@ -48,6 +48,12 @@ function About() {
     ];
     return (
         <>
+            <title>À propos · Popcorn</title>
+            <meta
+                name="description"
+                content="Deux salles, un comptoir et des films choisis un par un. Voici qui nous sommes et ce qui se prépare."
+            />
+
             <PageHero
                 title={"Le Popcorn, \ncinéma indépendant à Lyon."}
                 text="Deux salles, un comptoir et des films choisis un par un. Voici qui nous sommes et ce qui se prépare."

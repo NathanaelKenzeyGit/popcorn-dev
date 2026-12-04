@@ -40,6 +40,8 @@ function Contact() {
 
     return (
         <section className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-12">
+            <title>Contact · Popcorn</title>
+            <meta name="description" content="Une question, une salle à privatiser ? Écrivez au Popcorn." />
             <h1 className="page-title">Contact</h1>
             {sent ? (
                 <Alert type="success">Merci, votre message est envoyé. Nous vous répondons par e-mail.</Alert>

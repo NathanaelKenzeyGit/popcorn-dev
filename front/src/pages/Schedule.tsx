@@ -55,24 +55,29 @@ function ScreeningList({ start }: { start: string }) {
         return <p>Aucune séance cette semaine.</p>;
     }
     return (
-        <ul className="list">
-            {screenings.map((screening) => (
-                <li key={screening.id} className="list-row items-center">
-                    <div className="list-col-grow">
-                        <Link to={`/films/${screening.movie.id}`} className="link link-hover font-semibold">
-                            {screening.movie.title}
-                        </Link>
-                        <p className="text-base-content/70">
-                            <time dateTime={screening.startsAt}>
-                                {formatScreening.format(new Date(screening.startsAt))}
-                            </time>
-                            , salle {screening.room.name}
-                        </p>
-                    </div>
-                    <VersionBadge version={screening.version} />
-                </li>
-            ))}
-        </ul>
+        <>
+            <title>Programmation · Popcorn</title>
+            <meta name="description" content="Les séances de la semaine au Popcorn, cinéma indépendant à Lyon." />
+
+            <ul className="list">
+                {screenings.map((screening) => (
+                    <li key={screening.id} className="list-row items-center">
+                        <div className="list-col-grow">
+                            <Link to={`/films/${screening.movie.id}`} className="link link-hover font-semibold">
+                                {screening.movie.title}
+                            </Link>
+                            <p className="text-base-content/70">
+                                <time dateTime={screening.startsAt}>
+                                    {formatScreening.format(new Date(screening.startsAt))}
+                                </time>
+                                , salle {screening.room.name}
+                            </p>
+                        </div>
+                        <VersionBadge version={screening.version} />
+                    </li>
+                ))}
+            </ul>
+        </>
     );
 }
 

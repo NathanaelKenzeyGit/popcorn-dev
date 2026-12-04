@@ -75,6 +75,11 @@ function MovieInfo({ id }: { id: string }) {
     }
     return (
         <>
+            {/* ? Une seule chaîne : <title> n'accepte qu'un seul texte, d'où le template literal */}
+            <title>{`${movie.title} · Popcorn`}</title>
+            {/* ? Le synopsis du film sert de description : chaque fiche a la sienne */}
+            <meta name="description" content={movie.synopsis} />
+
             <h1 className="page-title">{movie.title}</h1>
             <p className="text-base-content/70">
                 {movie.director},{" "}
