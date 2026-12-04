@@ -3,7 +3,7 @@ import { Link } from "react-router";
 function Footer() {
     return (
         <footer className="bg-neutral text-neutral-content">
-            <div className="footer sm:footer-horizontal sm:justify-between p-10 mx-auto max-w-6xl px-6 py-10">
+            <div className="footer sm:footer-horizontal sm:justify-between mx-auto max-w-6xl px-6 py-10">
                 <aside>
                     <p className="text-xl font-bold">Popcorn</p>
                     <p>Cinéma indépendant</p>
