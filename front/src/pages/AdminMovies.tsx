@@ -173,6 +173,7 @@ function AdminMovies() {
 
     return (
         <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
+            <title>Gestion des films · Popcorn</title>
             <h1 className="page-title">Gestion des films</h1>
             <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
                 {error && <Alert type="error">{error}</Alert>}

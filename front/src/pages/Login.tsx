@@ -43,6 +43,7 @@ function Login() {
 
     return (
         <section className="mx-auto flex max-w-md flex-col gap-6 px-6 py-12">
+            <title>Connexion · Popcorn</title>
             <h1 className="page-title">Connexion</h1>
             <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
                 {error && <Alert type="error">{error}</Alert>}

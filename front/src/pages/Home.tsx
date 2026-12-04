@@ -37,6 +37,7 @@ function Home() {
 
     return (
         <>
+            <title>Popcorn · Cinéma indépendant à Lyon</title>
             <Hero
                 title="Popcorn"
                 text="Le cinéma indépendant du quartier : deux salles, des films choisis."
@@ -82,7 +83,6 @@ function HomeContent({ movies, rooms, error }: HomeContentProps) {
 
     return (
         <>
-            <title>Popcorn · Cinéma indépendant à Lyon</title>
             <meta name="description" content="Le cinéma indépendant du quartier : deux salles, des films choisis." />
 
             <StatsBanner stats={stats} />
