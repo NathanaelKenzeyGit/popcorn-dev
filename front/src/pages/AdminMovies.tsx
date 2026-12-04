@@ -31,6 +31,8 @@ function AdminMovies() {
 
     const [movieToDelete, setMovieToDelete] = useState<Movie | null>(null);
 
+    const [posterFile, setPosterFile] = useState<File | null>(null);
+
     useEffect(() => {
         let ignore = false;
 
@@ -104,6 +106,7 @@ function AdminMovies() {
         setEditingId(movie.id);
         setErrors({});
         setError("");
+        setPosterFile(null);
     }
 
     function cancelEditing() {
@@ -111,6 +114,7 @@ function AdminMovies() {
         setEditingId(null);
         setErrors({});
         setError("");
+        setPosterFile(null);
     }
 
     if (loadError) {
@@ -139,6 +143,31 @@ function AdminMovies() {
         } finally {
             setReloadCount(reloadCount + 1);
             setMovieToDelete(null);
+        }
+    }
+    async function uploadPoster() {
+        if (editingId === null || posterFile === null) {
+            return;
+        }
+        setSending(true);
+        setError("");
+        setErrors({});
+        try {
+            const formData = new FormData();
+            formData.append("poster", posterFile);
+
+            await apiCall(`/api/admin/movies/${editingId}/poster`, { method: "POST", body: formData });
+
+            setPosterFile(null);
+            setReloadCount(reloadCount + 1);
+        } catch (caught) {
+            if (caught instanceof ApiError && caught.status === 422) {
+                setErrors(caught.errors);
+            } else {
+                setError("L'envoi de l'affiche a échoué. Veuillez réessayer plus tard.");
+            }
+        } finally {
+            setSending(false);
         }
     }
 
@@ -198,6 +227,27 @@ function AdminMovies() {
                         onChange={(event) => setFields({ ...fields, synopsis: event.target.value })}
                     />
                 </Field>
+                {editingId !== null && (
+                    <>
+                        <Field id="poster" label="Affiche" error={errors.poster}>
+                            <input
+                                type="file"
+                                className="file-input"
+                                id="poster"
+                                accept="image/jpeg, image/png, image/webp"
+                                onChange={(event) => setPosterFile(event.target.files?.[0] ?? null)}
+                            />
+                        </Field>
+                        <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={uploadPoster}
+                            disabled={sending || posterFile === null}
+                        >
+                            Envoyer l'affiche
+                        </button>
+                    </>
+                )}
                 <div className="flex gap-2">
                     {/* ? disabled pendant l'envoi : empêche d'enregistrer deux fois le même film */}
                     <button type="submit" className="btn btn-primary" disabled={sending}>
@@ -216,6 +266,7 @@ function AdminMovies() {
                 <table className="table">
                     <thead>
                         <tr>
+                            <th>Affiche</th>
                             <th>Titre</th>
                             <th>Réalisateur</th>
                             <th>Durée</th>
@@ -226,6 +277,14 @@ function AdminMovies() {
                     <tbody>
                         {movies.map((movie) => (
                             <tr key={movie.id}>
+                                <td>
+                                    {movie.poster ? (
+                                        <img src={movie.poster} alt="" className="w-12 rounded" />
+                                    ) : (
+                                        <span className="badge badge-dash">Pas d'affiche</span>
+                                    )}
+                                </td>
+
                                 <td>{movie.title}</td>
                                 <td>{movie.director}</td>
                                 <td>{movie.duration} min</td>
