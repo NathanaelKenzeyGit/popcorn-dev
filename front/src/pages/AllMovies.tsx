@@ -31,6 +31,8 @@ function AllMovies() {
 
     return (
         <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
+            <title>Tous les films · Popcorn</title>
+            <meta name="description" content="Tous les films à l'affiche au Popcorn, cinéma indépendant à Lyon." />
             <h1 className="page-title">Tous les films</h1>
             <MovieGrid movies={movies} error={error} />
         </section>
@@ -57,8 +59,6 @@ function MovieGrid({ movies, error }: MovieGridProps) {
 
     return (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <title>Programmation · Popcorn</title>
-            <meta name="description" content="Les séances de la semaine au Popcorn, cinéma indépendant à Lyon." />
             {movies.map((movie) => (
                 <MovieCard key={movie.id} movie={movie} />
             ))}

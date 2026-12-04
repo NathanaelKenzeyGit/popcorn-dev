@@ -7,7 +7,7 @@ const links = [
     { path: "/films", label: "Tous les films" },
     { path: "/infos-pratiques", label: "Infos pratiques" },
     { path: "/contact", label: "Contact" },
-    { path: "/a-propos", label: "A propos" },
+    { path: "/a-propos", label: "À propos" },
 ];
 
 function linkClass({ isActive }: { isActive: boolean }) {
