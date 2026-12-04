@@ -1,6 +1,10 @@
+RewriteEngine On
+
 # 1. Le fichier existe (JS, CSS, images) : servi tel quel
 
-RewriteCond %{REQUEST_FILENAME} -f RewriteRule ^ - [L]
+RewriteCond %{REQUEST_FILENAME} -f
+
+RewriteRule ^ - [L]
 
 # 2. Ce qui commence par api : Symfony
 
