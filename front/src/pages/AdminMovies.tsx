@@ -4,6 +4,7 @@ import Alert from "../components/Alert";
 import { apiCall, ApiError } from "../api/client";
 import type { SubmitEvent } from "react";
 import Field from "../components/Field";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 type MovieForm = {
     title: string;
@@ -27,6 +28,8 @@ function AdminMovies() {
     const [loadError, setLoadError] = useState(false);
 
     const [reloadCount, setReloadCount] = useState(0);
+
+    const [movieToDelete, setMovieToDelete] = useState<Movie | null>(null);
 
     useEffect(() => {
         let ignore = false;
@@ -115,6 +118,28 @@ function AdminMovies() {
     }
     if (movies === null) {
         return <p>Chargement…</p>;
+    }
+
+    async function confirmDelete() {
+        if (movieToDelete === null) {
+            return;
+        }
+        setError("");
+        try {
+            await apiCall(`/api/admin/movies/${movieToDelete.id}`, { method: "DELETE" });
+            if (editingId === movieToDelete.id) {
+                cancelEditing();
+            }
+        } catch (caught) {
+            if (caught instanceof ApiError && caught.status === 409) {
+                setError(caught.message);
+            } else {
+                setError("La suppresion du film a échoué. Veuillez réessayer plus tard.");
+            }
+        } finally {
+            setReloadCount(reloadCount + 1);
+            setMovieToDelete(null);
+        }
     }
 
     return (
@@ -214,12 +239,27 @@ function AdminMovies() {
                                     >
                                         Modifier
                                     </button>
+                                    <button
+                                        type="button"
+                                        className="btn btn-error btn-sm"
+                                        onClick={() => setMovieToDelete(movie)}
+                                    >
+                                        Supprimer
+                                    </button>
                                 </td>
                             </tr>
                         ))}
                     </tbody>
                 </table>
             </div>
+            <ConfirmDialog
+                open={movieToDelete !== null}
+                title="Supprimer le film ?"
+                onConfirm={confirmDelete}
+                onCancel={() => setMovieToDelete(null)}
+            >
+                {movieToDelete && movieToDelete.title}
+            </ConfirmDialog>
         </section>
     );
 }
