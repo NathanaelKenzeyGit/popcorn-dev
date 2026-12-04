@@ -33,8 +33,8 @@ function Navbar() {
                 </Link>
             </div>
 
-            <nav className="navbar-end" aria-label="Navigation principale">
-                <ul className="menu menu-horizontal hidden px-1 lg:flex">
+            <nav className="navbar-center hidden lg:flex" aria-label="Navigation principale">
+                <ul className="menu menu-horizontal  px-1">
                     {links.map((link) => (
                         <li key={link.path}>
                             <NavLink to={link.path} className={linkClass}>
