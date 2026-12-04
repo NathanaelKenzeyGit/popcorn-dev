@@ -16,10 +16,15 @@ export class ApiError extends Error {
 // ? Le seul endroit du front qui appelle fetch
 // ? <T> : le type des données attendues, choisi à l'appel
 export async function apiCall<T>(url: string, options: RequestInit = {}): Promise<T> {
+    // ? Un seul envoi : la requête part une fois, avec les étiquettes préparées
     const response = await fetch(url, {
         ...options,
-        // ? Accept : on attend du JSON ; Content-Type : le corps envoyé est du JSON
-        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        // ? Un fichier (FormData) : seulement Accept, le navigateur écrit lui-même le Content-Type multipart
+        // ? Sinon : le corps est du JSON, on le dit au serveur
+        headers:
+            options.body instanceof FormData
+                ? { Accept: "application/json" }
+                : { Accept: "application/json", "Content-Type": "application/json" },
     });
 
     // ? fetch ne lève pas d'erreur sur un 404, un 422 ou un 500 : c'est à nous de le faire
