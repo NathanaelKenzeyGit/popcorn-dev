@@ -23,6 +23,9 @@ function Footer() {
                 <Link to="/contact" className="link link-hover">
                     Contact
                 </Link>
+                <Link to="/a-propos" className="link link-hover">
+                    À propos
+                </Link>
             </nav>
         </footer>
     );

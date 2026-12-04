@@ -9,10 +9,10 @@ type PageHeroProps = {
 };
 function PageHero({ title, text, link, linkLabel, video }: PageHeroProps) {
     return (
-        <div className="bg-accent">
+        <div className="bg-base-200">
             <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 px-6 py-12 md:flex-row md:justify-between">
                 <div className="flex flex-col items-start gap-4">
-                    <h1 className="page-title">{title}</h1>
+                    <h1 className="page-title whitespace-pre-line">{title}</h1>
                     <p className="text-xl">{text}</p>
                     <Link to={link} className="btn btn-primary">
                         {linkLabel}
