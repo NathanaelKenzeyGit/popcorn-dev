@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Screening;
+use App\Entity\Room;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -28,6 +29,27 @@ class ScreeningRepository extends ServiceEntityRepository
             ->setParameter('start', $start)
             ->setParameter('end', $start->modify('+7 days'))
             ->orderBy('s.startsAt', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+    /**
+     * ? Les séances de la salle qui commencent moins de 24 h avant ou après $start.
+     * ? 24 h : aucun film ne dure plus, donc une séance plus éloignée ne peut pas gêner.
+     *
+     * @return Screening[]
+     */
+    public function findScreeningsInRoomAroundDate(Room $room, \DateTimeImmutable $start): array
+    {
+        return $this->createQueryBuilder("s")
+            ->join("s.movie", "m")
+            ->addSelect("m")
+            ->andWhere("s.room = :room")
+            ->andWhere("s.startsAt > :before")
+            ->andWhere("s.startsAt < :after")
+            ->setParameter("room", $room)
+            ->setParameter("before", $start->modify("-1 day"))
+            ->setParameter("after", $start->modify("+1 day"))
+            ->orderBy("s.startsAt", "ASC")
             ->getQuery()
             ->getResult();
     }

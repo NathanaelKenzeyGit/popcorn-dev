@@ -9,3 +9,10 @@
 /vendor/
 *.sql
 ###< symfony/framework-bundle ###
+/public/posters/*
+!/public/posters/.gitkeep
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

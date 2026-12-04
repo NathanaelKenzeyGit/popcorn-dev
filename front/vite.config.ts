@@ -7,6 +7,8 @@ export default defineConfig({
     server: {
         proxy: {
             "/api": "http://127.0.0.1:8000",
+            // ? Les affiches sont servies par Symfony (back/public/posters)
+            "/posters": "http://127.0.0.1:8000",
         },
     },
 });

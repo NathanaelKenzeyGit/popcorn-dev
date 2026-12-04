@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use App\Repository\ScreeningRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ScreeningRepository::class)]
 class Screening
@@ -14,17 +15,22 @@ class Screening
     private ?int $id = null;
 
     #[ORM\Column]
+    #[Assert\NotNull(message: "Veuillez indiquer la date et l'heure de début.")]
     private ?\DateTimeImmutable $startsAt = null;
 
     #[ORM\Column(length: 10)]
+    #[Assert\NotNull(message: "Veuillez choisir la version.")]
+    #[Assert\Choice(choices: ["VF", "VOSTFR"], message: "La version doit être VF ou VOSTFR.")]
     private ?string $version = null;
 
     #[ORM\ManyToOne(inversedBy: 'screenings')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: "Veuillez choisir un film.")]
     private ?Movie $movie = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: "Veuillez choisir une salle.")]
     private ?Room $room = null;
 
     #[ORM\Version]
@@ -45,7 +51,7 @@ class Screening
         return $this->startsAt;
     }
 
-    public function setStartsAt(\DateTimeImmutable $startsAt): static
+    public function setStartsAt(?\DateTimeImmutable $startsAt): static
     {
         $this->startsAt = $startsAt;
 
@@ -57,7 +63,7 @@ class Screening
         return $this->version;
     }
 
-    public function setVersion(string $version): static
+    public function setVersion(?string $version): static
     {
         $this->version = $version;
 

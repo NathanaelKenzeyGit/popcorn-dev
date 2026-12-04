@@ -33,8 +33,8 @@ function Navbar() {
                 </Link>
             </div>
 
-            <nav className="navbar-end" aria-label="Navigation principale">
-                <ul className="menu menu-horizontal hidden px-1 lg:flex">
+            <nav className="navbar-center hidden lg:flex" aria-label="Navigation principale">
+                <ul className="menu menu-horizontal  px-1">
                     {links.map((link) => (
                         <li key={link.path}>
                             <NavLink to={link.path} className={linkClass}>
@@ -49,9 +49,14 @@ function Navbar() {
                         <div className="flex items-center gap-2">
                             {/* ? Le lien vers la gestion, seulement pour le gérant (le serveur vérifie aussi) */}
                             {user.roles.includes("ROLE_MANAGER") && (
-                                <Link to="/gestion/seances" className="btn btn-ghost btn-sm">
-                                    Gestion
-                                </Link>
+                                <>
+                                    <Link to="/gestion/seances" className="btn btn-ghost btn-sm">
+                                        Séances
+                                    </Link>
+                                    <Link to="/gestion/films" className="btn btn-ghost btn-sm">
+                                        Films
+                                    </Link>
+                                </>
                             )}
                             <span className="badge badge-primary badge-outline">{user.nickname}</span>
                             <button type="button" className="btn btn-ghost btn-sm" onClick={logoutUser}>
