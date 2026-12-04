@@ -1,0 +1,11 @@
+# 1. Le fichier existe (JS, CSS, images) : servi tel quel
+
+RewriteCond %{REQUEST_FILENAME} -f RewriteRule ^ - [L]
+
+# 2. Ce qui commence par api : Symfony
+
+RewriteRule ^api index.php [L]
+
+# 3. Tout le reste : React
+
+RewriteRule ^ index.html [L]
