@@ -27,6 +27,15 @@ function Footer() {
                     À propos
                 </Link>
             </nav>
+            <nav aria-label="Informations légales">
+                <h2 className="footer-title">Informations</h2>
+                <Link to="/mentions-legales" className="link link-hover">
+                    Mentions légales
+                </Link>
+                <Link to="/confidentialite" className="link link-hover">
+                    Confidentialité
+                </Link>
+            </nav>
         </footer>
     );
 }
