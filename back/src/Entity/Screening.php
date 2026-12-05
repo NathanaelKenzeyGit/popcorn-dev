@@ -94,6 +94,7 @@ class Screening
         return $this;
     }
 
+    // ! toArray : la séance en tableau pour le JSON, avec son film et sa salle
     public function toArray(): array
     {
         return [

@@ -48,6 +48,7 @@ class Room
 
         return $this;
     }
+    // ! toArray : la salle en tableau pour le JSON
     public function toArray(): array
     {
         return [

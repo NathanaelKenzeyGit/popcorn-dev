@@ -17,12 +17,14 @@ use Symfony\Component\HttpFoundation\Response;
 #[IsGranted('ROLE_USER')]
 final class WishController extends ApiController
 {
+    // ! __construct : reçoit de Symfony les outils du contrôleur (injection de dépendances)
     public function __construct(
         private EntityManagerInterface $entityManager,
         private MovieRepository $movieRepository,
         private WishRepository $wishRepository,
     ) {}
 
+    // ! addWish : POST /api/wishes/{movieId}, ajoute le film aux envies du membre (201, ou 200 s'il y est déjà)
     // ! Le membre vient de la session (#[CurrentUser]), jamais de la requête : il ne touche que ses envies
     #[Route('/{movieId}', requirements: ['movieId' => '\d+'], methods: ['POST'])]
     public function addWish(int $movieId, #[CurrentUser] User $user): JsonResponse
@@ -53,7 +55,7 @@ final class WishController extends ApiController
         // ? Je renvoie une 201 , symfony renvoie 200 par defaut
         return $this->json(["movieId" => $movie->getId()], 201);
     }
-    // !
+    // ! removeWish : DELETE /api/wishes/{movieId}, retire le film des envies du membre (204)
     #[Route('/{movieId}', requirements: ['movieId' => '\d+'], methods: ['DELETE'])]
     public function removeWish(int $movieId, #[CurrentUser] User $user): Response
     {

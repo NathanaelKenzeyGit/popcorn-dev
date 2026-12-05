@@ -15,6 +15,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class ContactController extends AbstractController
 {
+    // ! sendContactMessage : POST /api/contact, valide le message du visiteur puis l'envoie par e-mail au cinéma
     #[Route('/api/contact', methods: ['POST'])]
     public function sendContactMessage(
         Request $request,

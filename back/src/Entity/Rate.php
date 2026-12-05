@@ -68,6 +68,7 @@ class Rate
 
         return $this;
     }
+    // ! toArray : le tarif en tableau pour le JSON
     public function toArray(): array
     {
         return [

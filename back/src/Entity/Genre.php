@@ -24,6 +24,7 @@ class Genre
     #[ORM\ManyToMany(targetEntity: Movie::class, mappedBy: 'genres')]
     private Collection $movies;
 
+    // ! __construct : un genre neuf part avec une liste de films vide
     public function __construct()
     {
         $this->movies = new ArrayCollection();

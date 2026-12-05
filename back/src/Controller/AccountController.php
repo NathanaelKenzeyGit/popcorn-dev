@@ -17,6 +17,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class AccountController extends AbstractController
 {
+    // ! registerUser : POST /api/register, crée le compte membre (mot de passe haché) et ouvre la session
     #[Route('/api/register', methods: ['POST'])]
     public function registerUser(
         Request $request,
@@ -67,6 +68,7 @@ class AccountController extends AbstractController
         return $this->json($this->userToArray($user), 201);
     }
 
+    // ! loginUser : POST /api/login, rend le compte connecté après la vérification de json_login
     // ? json_login a déjà vérifié l'e-mail et le mot de passe avant d'arriver ici
     #[Route('/api/login', methods: ['POST'])]
     public function loginUser(#[CurrentUser] ?User $user): JsonResponse
@@ -79,6 +81,7 @@ class AccountController extends AbstractController
         return $this->json($this->userToArray($user));
     }
 
+    // ! showCurrentUser : GET /api/current-user, rend le compte de la personne connectée
     // ? Qui est connecté ? React pose la question au chargement de chaque page
     #[Route('/api/current-user', methods: ['GET'])]
     #[IsGranted('IS_AUTHENTICATED')]
@@ -87,6 +90,7 @@ class AccountController extends AbstractController
         return $this->json($this->userToArray($user));
     }
 
+    // ! logoutUser : POST /api/logout, la déconnexion, faite par le pare-feu
     // ? Le pare-feu intercepte cette adresse : ce code ne s'exécute jamais
     #[Route('/api/logout', name: 'api_logout', methods: ['POST'])]
     public function logoutUser(): never
@@ -94,6 +98,7 @@ class AccountController extends AbstractController
         throw new \LogicException('Intercepté par le pare-feu.');
     }
 
+    // ! userToArray : le compte en tableau pour le JSON (id, e-mail, pseudo, rôles)
     // ? Ce qu'on montre d'un compte : jamais le mot de passe, même haché
     private function userToArray(User $user): array
     {
