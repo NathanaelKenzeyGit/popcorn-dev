@@ -4,8 +4,8 @@ import Alert from "../components/Alert";
 import StatsBanner from "../components/StatsBanner";
 import ServicesBanner from "../components/ServicesBanner";
 import MovieCard from "../components/MovieCard";
-import Hero from "../components/Hero";
 import type { Movie, Room } from "../types";
+import PageHero from "../components/PageHero";
 
 // ! Home : la page d'accueil
 function Home() {
@@ -14,7 +14,7 @@ function Home() {
     const [rooms, setRooms] = useState<Room[]>([]);
     const [error, setError] = useState(false);
 
-// ! useEffect : au montage, charge les films et les salles
+    // ! useEffect : au montage, charge les films et les salles
     useEffect(() => {
         let ignore = false;
 
@@ -41,11 +41,14 @@ function Home() {
     return (
         <>
             <title>Popcorn · Cinéma indépendant à Lyon</title>
-            <Hero
+            <PageHero
                 title="Popcorn"
                 text="Le cinéma indépendant du quartier : deux salles, des films choisis."
                 link="/programmation"
                 linkLabel="Voir la programmation"
+                video="/popcorn.webm"
+                image="/popcorn-affiche.png"
+                accent
             />
             <HomeContent movies={movies} rooms={rooms} error={error} />
             <ServicesBanner />
