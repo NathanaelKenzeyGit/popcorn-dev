@@ -7,6 +7,7 @@ type HeroProps = {
     linkLabel: string;
 };
 
+// ! Hero : le bandeau de l'accueil, avec le pop-corn animé (une image fixe si moins d'animations demandées)
 function Hero({ title, text, link, linkLabel }: HeroProps) {
     return (
         <div className="bg-accent">

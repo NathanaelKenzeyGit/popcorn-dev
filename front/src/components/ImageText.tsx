@@ -7,6 +7,7 @@ type ImageTextProps = {
     reversed?: boolean;
 };
 
+// ! ImageText : une image et un texte côte à côte ; reversed passe le texte à gauche
 function ImageText({ title, text, image, imageAlt, textSecondary, reversed }: ImageTextProps) {
     return (
         <section className="mx-auto max-w-6xl px-6 py-12">

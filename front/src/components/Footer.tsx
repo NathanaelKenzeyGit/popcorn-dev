@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 
+// ! Footer : le pied de page, présent sur toutes les pages
 function Footer() {
     return (
         <footer className="bg-neutral text-neutral-content">

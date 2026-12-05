@@ -5,6 +5,7 @@ type MovieCardProps = {
     movie: Movie;
 };
 
+// ! MovieCard : la carte d'un film dans une liste (affiche si elle existe, titre, réalisateur, durée, lien vers sa fiche)
 function MovieCard({ movie }: MovieCardProps) {
     return (
         <article className="card card-border bg-base-100">

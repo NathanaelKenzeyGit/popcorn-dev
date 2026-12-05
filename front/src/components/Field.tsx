@@ -8,6 +8,7 @@ type FieldProps = {
     children: ReactNode;
 };
 
+// ! Field : un champ de formulaire avec son libellé, son aide et son message d'erreur
 function Field({ id, label, hint, error, children }: FieldProps) {
     return (
         <div className="fieldset">

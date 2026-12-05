@@ -5,6 +5,7 @@ type AlertProps = {
     children: ReactNode;
 };
 
+// ! Alert : un message d'erreur ou de réussite, annoncé aux lecteurs d'écran
 // ? role="alert" : le lecteur d'écran lit l'erreur tout de suite
 // ? role="status" : il attend d'avoir fini sa phrase
 function Alert({ type, children }: AlertProps) {

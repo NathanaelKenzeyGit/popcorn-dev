@@ -10,14 +10,16 @@ const links = [
     { path: "/a-propos", label: "À propos" },
 ];
 
+// ! linkClass : marque le lien de la page en cours (NavLink donne isActive)
 function linkClass({ isActive }: { isActive: boolean }) {
     return isActive ? "menu-active" : "";
 }
 
+// ! Navbar : la barre de navigation, avec connexion ou déconnexion selon qui est connecté
 function Navbar() {
     const { user, loading, refreshUser } = useAuth();
 
-    // ? Déconnexion : POST au serveur, puis on redemande qui est connecté
+    // ! logoutUser : déconnexion : POST au serveur, puis on redemande qui est connecté
     async function logoutUser() {
         try {
             await apiCall("/api/logout", { method: "POST" });

@@ -7,6 +7,7 @@ type PageHeroProps = {
     linkLabel: string;
     video: string;
 };
+// ! PageHero : le bandeau des autres pages (titre, texte, lien, vidéo passée en prop)
 function PageHero({ title, text, link, linkLabel, video }: PageHeroProps) {
     return (
         <div className="bg-base-200">
