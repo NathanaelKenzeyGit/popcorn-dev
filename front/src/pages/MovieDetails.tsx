@@ -5,6 +5,7 @@ import Alert from "../components/Alert";
 import VersionBadge from "../components/VersionBadge";
 import { formatScreening, formatYear } from "../dates";
 import type { Movie, Screening } from "../types";
+import WishButton from "../components/WishButton";
 
 function MovieDetails() {
     // ? L'identifiant du film se lit dans l'adresse : /films/2
@@ -121,6 +122,7 @@ function MovieInfo({ id }: { id: string }) {
                                 </li>
                             ))}
                         </ul>
+                        <WishButton movieId={movie.id} />
                     </div>
                 </div>
             </div>
