@@ -22,6 +22,7 @@ final class WishController extends ApiController
         private MovieRepository $movieRepository,
         private WishRepository $wishRepository,
     ) {}
+
     // ? Le membre vient de la session (#[CurrentUser]), jamais de la requête : il ne touche que ses envies
     #[Route('/{movieId}', requirements: ['movieId' => '\d+'], methods: ['POST'])]
     public function addWish(int $movieId, #[CurrentUser] User $user): JsonResponse
@@ -52,6 +53,7 @@ final class WishController extends ApiController
         // ? Je renvoie une 201 , symfony renvoie 200 par defaut
         return $this->json(["movieId" => $movie->getId()], 201);
     }
+
     #[Route('/{movieId}', requirements: ['movieId' => '\d+'], methods: ['DELETE'])]
     public function removeWish(int $movieId, #[CurrentUser] User $user): Response
     {
@@ -74,5 +76,19 @@ final class WishController extends ApiController
         }
         // ? 204 n'a pas de corpds
         return new Response(null, 204);
+    }
+
+    // ? GET /api/wishes : la liste des envies du membre connecté
+    #[Route('', methods: ['GET'])]
+    public function listWishes(#[CurrentUser] User $user): JsonResponse
+    {
+        $wishesOfUser = $this->wishRepository->findBy(["user" => $user], ["addedAt" => "DESC"]);
+        // ? Je renvoie les films, pas les envies : le front réutilise le type Movie et MovieCard
+        $data = [];
+        foreach ($wishesOfUser as $wish) {
+            $data[] = $wish->getMovie()->toArray();
+        }
+        // ? Aucune envie : [] avec un 200, ce n'est pas une erreur
+        return $this->json($data);
     }
 }
