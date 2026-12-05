@@ -9,14 +9,17 @@ type WishButtonProps = {
     movieId: number;
 };
 
+// ! WishButton : le cœur de la fiche film, pour ajouter ou retirer le film des envies du membre
 function WishButton({ movieId }: WishButtonProps) {
     const { user } = useAuth();
     const [isWished, setIsWished] = useState(false);
 
+    // ! useEffect : au montage, demande au serveur si ce film est déjà dans les envies
     useEffect(() => {
         if (!user) {
             return;
         }
+        // ! loadWishes : lit la liste des envies et cherche ce film dedans
         async function loadWishes() {
             try {
                 const wishedMovies = await apiCall<Movie[]>("/api/wishes");
@@ -31,7 +34,7 @@ function WishButton({ movieId }: WishButtonProps) {
         loadWishes();
     }, [user, movieId]);
 
-    // ? Au clic : retire le film s'il est en envie, sinon l'ajoute
+    // ! handleClick : retire le film s'il est en envie, sinon l'ajoute
     async function handleClick() {
         try {
             // ? await : on attend la réponse du serveur avant de changer le cœur
