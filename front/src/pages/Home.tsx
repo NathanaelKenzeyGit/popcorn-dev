@@ -7,15 +7,18 @@ import MovieCard from "../components/MovieCard";
 import Hero from "../components/Hero";
 import type { Movie, Room } from "../types";
 
+// ! Home : la page d'accueil
 function Home() {
     // ? null : pas encore reçu
     const [movies, setMovies] = useState<Movie[] | null>(null);
     const [rooms, setRooms] = useState<Room[]>([]);
     const [error, setError] = useState(false);
 
+// ! useEffect : au montage, charge les films et les salles
     useEffect(() => {
         let ignore = false;
 
+        // ! loadHome : demande les films puis les salles au serveur
         async function loadHome() {
             try {
                 const receivedMovies = await apiCall<Movie[]>("/api/movies");
@@ -56,6 +59,7 @@ type HomeContentProps = {
     error: boolean;
 };
 
+// ! HomeContent : le contenu de l'accueil selon l'état (erreur, chargement ou données)
 function HomeContent({ movies, rooms, error }: HomeContentProps) {
     if (error) {
         return (

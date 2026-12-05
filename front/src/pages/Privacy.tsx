@@ -1,3 +1,4 @@
+// ! Privacy : la page de la politique de confidentialité
 function Privacy() {
     return (
         <div className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-12">

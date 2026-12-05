@@ -9,6 +9,7 @@ import { useAuth } from "../auth/useAuth";
 
 const emptyRegistration: Registration = { email: "", nickname: "", password: "" };
 
+// ! Register : la page de création de compte
 function Register() {
     // ? Ce que la personne tape dans le formulaire
     const [fields, setFields] = useState<Registration>(emptyRegistration);
@@ -23,7 +24,7 @@ function Register() {
     // ? Pour changer de page après l'inscription
     const navigate = useNavigate();
 
-    // ? Envoi du formulaire : le serveur crée le compte et ouvre la session
+    // ! handleSubmit : envoi du formulaire : le serveur crée le compte et ouvre la session
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         // ? Sans ça, le navigateur recharge la page et React perd tout
         event.preventDefault();

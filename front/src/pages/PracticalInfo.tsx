@@ -14,15 +14,18 @@ const sections = [
     { id: "salles", title: "Les salles" },
 ];
 
+// ! PracticalInfo : la page « Infos pratiques » (tarifs, salles, accès)
 function PracticalInfo() {
     // ? Tableaux vides au départ : les listes se remplissent quand l'API répond
     const [rates, setRates] = useState<Rate[]>([]);
     const [rooms, setRooms] = useState<Room[]>([]);
     const [error, setError] = useState(false);
 
+// ! useEffect : au montage, charge les tarifs et les salles
     useEffect(() => {
         let ignore = false;
 
+        // ! loadInfo : demande les tarifs puis les salles au serveur
         async function loadInfo() {
             try {
                 const receivedRates = await apiCall<Rate[]>("/api/rates");

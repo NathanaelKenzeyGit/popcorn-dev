@@ -17,6 +17,7 @@ type ScreeningForm = {
 
 const emptyScreening: ScreeningForm = { movieId: "", roomId: "", startsAt: "", version: "VF" };
 
+// ! AdminScreenings : l'espace du gérant pour les séances (liste, ajout, modification, suppression)
 function AdminScreenings() {
     // ? null : pas encore reçu ; sert à afficher « Chargement… »
     const [screenings, setScreenings] = useState<Screening[] | null>(null);
@@ -34,9 +35,11 @@ function AdminScreenings() {
     const [sending, setSending] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [screeningToDelete, setScreeningToDelete] = useState<Screening | null>(null);
+// ! useEffect : charge séances, films et salles, puis les recharge après chaque écriture (reloadCount)
     useEffect(() => {
         let ignore = false;
 
+        // ! loadPageData : demande les séances, les films et les salles au serveur
         async function loadPageData() {
             try {
                 // ? Les séances de la semaine, tous les films (même sans séance), les salles
@@ -69,6 +72,7 @@ function AdminScreenings() {
         return <p>Chargement…</p>;
     }
 
+    // ! handleSubmit : ajoute la séance (POST) ou enregistre la modification ; le serveur refuse un chevauchement
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         setSending(true);
@@ -108,6 +112,7 @@ function AdminScreenings() {
         }
     }
 
+    // ! startEditing : remplit le formulaire avec la séance choisie et passe en modification
     function startEditing(screening: Screening) {
         setFields({
             movieId: String(screening.movie.id),
@@ -120,12 +125,14 @@ function AdminScreenings() {
         setError("");
     }
 
+    // ! cancelEditing : vide le formulaire et revient à l'ajout
     function cancelEditing() {
         setFields(emptyScreening);
         setEditingId(null);
         setErrors({});
         setError("");
     }
+    // ! confirmDelete : supprime la séance confirmée, puis recharge la liste
     async function confirmDelete() {
         if (screeningToDelete === null) {
             return;

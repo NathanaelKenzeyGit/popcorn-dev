@@ -7,6 +7,7 @@ import { formatScreening, formatYear } from "../dates";
 import type { Movie, Screening } from "../types";
 import WishButton from "../components/WishButton";
 
+// ! MovieDetails : la page d'un film ; lit l'id dans l'adresse et le passe à MovieInfo
 function MovieDetails() {
     // ? L'identifiant du film se lit dans l'adresse : /films/2
     const params = useParams();
@@ -23,28 +24,31 @@ function MovieDetails() {
 
 const container = "mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12";
 
+// ! MovieInfo : la fiche du film (bandeau, synopsis, séances, cœur des envies)
 function MovieInfo({ id }: { id: string }) {
-    // ! null : pas encore reçu
+    // ? null : pas encore reçu
     const [movie, setMovie] = useState<Movie | null>(null);
     const [movieScreenings, setMovieScreenings] = useState<Screening[]>([]);
     const [notFound, setNotFound] = useState(false);
     const [error, setError] = useState(false);
 
+// ! useEffect : charge le film et ses séances, à chaque changement d'id
     useEffect(() => {
         let ignore = false;
 
+        // ! loadMovie : demande le film, puis les séances de la semaine, et garde celles de ce film
         async function loadMovie() {
             try {
                 const receivedMovie = await apiCall<Movie>(`/api/movies/${id}`);
-                // ! Les séances des 7 prochains jours, tous films confondus
+                // ? Les séances des 7 prochains jours, tous films confondus
                 const weekScreenings = await apiCall<Screening[]>("/api/screenings");
                 if (ignore) return;
                 setMovie(receivedMovie);
-                // ! On garde seulement les séances de ce film
+                // ? On garde seulement les séances de ce film
                 setMovieScreenings(weekScreenings.filter((screening) => screening.movie.id === receivedMovie.id));
             } catch (caught) {
                 if (ignore) return;
-                // ! 404 : le film n'existe pas ; le reste : une panne
+                // ? 404 : le film n'existe pas ; le reste : une panne
                 if (caught instanceof ApiError && caught.status === 404) {
                     setNotFound(true);
                 } else {
@@ -54,7 +58,7 @@ function MovieInfo({ id }: { id: string }) {
         }
 
         loadMovie();
-        // ! Nettoyage : une réponse arrivée trop tard ne remplace plus rien
+        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
         return () => {
             ignore = true;
         };

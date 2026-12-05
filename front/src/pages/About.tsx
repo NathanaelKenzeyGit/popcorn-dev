@@ -6,13 +6,16 @@ import { apiCall } from "../api/client";
 import type { Room } from "../types";
 import Alert from "../components/Alert";
 
+// ! About : la page « À propos » (histoire du cinéma, ses salles lues dans l'API)
 function About() {
     const [rooms, setRooms] = useState<Room[]>([]);
     const [error, setError] = useState(false);
 
+// ! useEffect : au montage, charge les salles
     useEffect(() => {
         let ignore = false;
 
+        // ! loadAbout : demande les salles au serveur
         async function loadAbout() {
             try {
                 const receivedRooms = await apiCall<Room[]>("/api/rooms");

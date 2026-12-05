@@ -7,6 +7,7 @@ import type { ContactErrors, ContactMessage } from "../types";
 
 const emptyMessage: ContactMessage = { type: "contact", name: "", email: "", phone: "", message: "" };
 
+// ! Contact : la page du formulaire de contact
 function Contact() {
     // ? Champs contrôlés : la valeur de chaque champ vit dans cet état
     const [fields, setFields] = useState<ContactMessage>(emptyMessage);
@@ -15,6 +16,7 @@ function Contact() {
     const [sent, setSent] = useState(false);
     const [serverError, setServerError] = useState(false);
 
+    // ! handleSubmit : envoie le message au serveur, puis affiche la confirmation ou les erreurs
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         // ? Sans cela, le navigateur recharge la page
         event.preventDefault();
