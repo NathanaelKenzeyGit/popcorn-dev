@@ -9,6 +9,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class MovieController extends AbstractController
 {
+    // ! listMoviesNowShowing : GET /api/movies, les films à l'affiche
     #[Route('/api/movies', methods: ['GET'])]
     public function listMoviesNowShowing(MovieRepository $movieRepository): JsonResponse
     {
@@ -21,6 +22,7 @@ class MovieController extends AbstractController
         return $this->json($data);
     }
 
+    // ! showMovieById : GET /api/movies/{id}, la fiche d'un film (404 s'il n'existe pas)
     #[Route('/api/movies/{id}', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function showMovieById(int $id, MovieRepository $movieRepository): JsonResponse
     {

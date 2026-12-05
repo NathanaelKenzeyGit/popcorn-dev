@@ -7,6 +7,7 @@ import type { ContactErrors, ContactMessage } from "../types";
 
 const emptyMessage: ContactMessage = { type: "contact", name: "", email: "", phone: "", message: "" };
 
+// ! Contact : la page du formulaire de contact
 function Contact() {
     // ? Champs contrôlés : la valeur de chaque champ vit dans cet état
     const [fields, setFields] = useState<ContactMessage>(emptyMessage);
@@ -15,6 +16,7 @@ function Contact() {
     const [sent, setSent] = useState(false);
     const [serverError, setServerError] = useState(false);
 
+    // ! handleSubmit : envoie le message au serveur, puis affiche la confirmation ou les erreurs
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         // ? Sans cela, le navigateur recharge la page
         event.preventDefault();
@@ -40,6 +42,8 @@ function Contact() {
 
     return (
         <section className="mx-auto flex max-w-2xl flex-col gap-6 px-6 py-12">
+            <title>Contact · Popcorn</title>
+            <meta name="description" content="Une question, une salle à privatiser ? Écrivez au Popcorn." />
             <h1 className="page-title">Contact</h1>
             {sent ? (
                 <Alert type="success">Merci, votre message est envoyé. Nous vous répondons par e-mail.</Alert>

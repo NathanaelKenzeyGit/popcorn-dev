@@ -3,11 +3,12 @@ import { AuthContext } from "./useAuth";
 import { apiCall } from "../api/client";
 import type { User } from "../types";
 
+// ! AuthProvider : garde la personne connectée et la diffuse à toute l'application
 function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
-    // ? La seule question posée au serveur : qui est connecté ? (200 : quelqu'un ; 401 : personne)
+    // ! refreshUser : la seule question posée au serveur : qui est connecté ? (200 : quelqu'un ; 401 : personne)
     async function refreshUser() {
         try {
             // ? 200 : le serveur renvoie la personne connectée
@@ -21,6 +22,7 @@ function AuthProvider({ children }: { children: ReactNode }) {
             setLoading(false);
         }
     }
+    // ! useEffect : demande une fois, au démarrage, qui est connecté
     // ? Au chargement de la page, React a tout oublié, mais le cookie est toujours là
     useEffect(() => {
         refreshUser();

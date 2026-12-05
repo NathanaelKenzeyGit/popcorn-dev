@@ -7,9 +7,11 @@ type ConfirmDialogProps = {
     onConfirm: () => void;
     onCancel: () => void;
 };
+// ! ConfirmDialog : une fenêtre qui demande de confirmer une suppression (Annuler ou Supprimer)
 function ConfirmDialog({ open, title, children, onConfirm, onCancel }: ConfirmDialogProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
 
+    // ! useEffect : ouvre la fenêtre quand open passe à true, la ferme quand il repasse à false
     useEffect(() => {
         if (open) {
             dialogRef.current?.showModal();

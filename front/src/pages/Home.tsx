@@ -4,18 +4,21 @@ import Alert from "../components/Alert";
 import StatsBanner from "../components/StatsBanner";
 import ServicesBanner from "../components/ServicesBanner";
 import MovieCard from "../components/MovieCard";
-import Hero from "../components/Hero";
 import type { Movie, Room } from "../types";
+import PageHero from "../components/PageHero";
 
+// ! Home : la page d'accueil
 function Home() {
     // ? null : pas encore reçu
     const [movies, setMovies] = useState<Movie[] | null>(null);
     const [rooms, setRooms] = useState<Room[]>([]);
     const [error, setError] = useState(false);
 
+    // ! useEffect : au montage, charge les films et les salles
     useEffect(() => {
         let ignore = false;
 
+        // ! loadHome : demande les films puis les salles au serveur
         async function loadHome() {
             try {
                 const receivedMovies = await apiCall<Movie[]>("/api/movies");
@@ -37,11 +40,15 @@ function Home() {
 
     return (
         <>
-            <Hero
+            <title>Popcorn · Cinéma indépendant à Lyon</title>
+            <PageHero
                 title="Popcorn"
                 text="Le cinéma indépendant du quartier : deux salles, des films choisis."
                 link="/programmation"
                 linkLabel="Voir la programmation"
+                video="/popcorn.webm"
+                image="/popcorn-affiche.png"
+                accent
             />
             <HomeContent movies={movies} rooms={rooms} error={error} />
             <ServicesBanner />
@@ -55,6 +62,7 @@ type HomeContentProps = {
     error: boolean;
 };
 
+// ! HomeContent : le contenu de l'accueil selon l'état (erreur, chargement ou données)
 function HomeContent({ movies, rooms, error }: HomeContentProps) {
     if (error) {
         return (
@@ -82,6 +90,8 @@ function HomeContent({ movies, rooms, error }: HomeContentProps) {
 
     return (
         <>
+            <meta name="description" content="Le cinéma indépendant du quartier : deux salles, des films choisis." />
+
             <StatsBanner stats={stats} />
 
             <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">

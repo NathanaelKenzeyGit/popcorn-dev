@@ -9,6 +9,7 @@ type ProtectedRouteProps = {
     children: ReactNode;
 };
 
+// ! ProtectedRoute : n'affiche la page que si quelqu'un est connecté (et a le rôle demandé), sinon redirige ou refuse
 // ? Le vrai contrôle est côté Symfony (access_control) : ce garde évite seulement
 // ? d'afficher une page qui ne recevrait que des refus (401 ou 403)
 function ProtectedRoute({ role, children }: ProtectedRouteProps) {

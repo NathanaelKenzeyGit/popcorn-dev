@@ -55,6 +55,7 @@ class Movie
     #[ORM\OneToMany(targetEntity: Screening::class, mappedBy: 'movie')]
     private Collection $screenings;
 
+    // ! __construct : un film neuf part avec des listes vides de genres et de séances
     public function __construct()
     {
         $this->genres = new ArrayCollection();
@@ -191,6 +192,7 @@ class Movie
 
         return $this;
     }
+    // ! toArray : le film en tableau pour le JSON, avec la liste de ses genres
     public function toArray(): array
     {
         $genres = [];

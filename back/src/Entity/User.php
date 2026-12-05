@@ -73,6 +73,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return (string) $this->email;
     }
 
+    // ! getRoles : les rôles du compte, ROLE_USER toujours compris (code généré)
     /**
      * @see UserInterface
      */
@@ -110,6 +111,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    // ! __serialize : ce qui part en session ; le hachage du mot de passe y est remplacé par une empreinte (code généré)
     /**
      * Ensure the session doesn't contain actual password hashes by CRC32C-hashing them, as supported since Symfony 7.3.
      */

@@ -12,6 +12,9 @@ import Register from "./pages/Register";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import AdminScreenings from "./pages/AdminScreenings";
 import AdminMovies from "./pages/AdminMovies";
+import About from "./pages/About";
+import LegalNotice from "./pages/LegalNotice";
+import Privacy from "./pages/Privacy";
 function App() {
     return (
         <div className="flex flex-col min-h-screen">
@@ -26,6 +29,9 @@ function App() {
                     <Route path="contact" element={<Contact />} />
                     <Route path="connexion" element={<Login />} />
                     <Route path="inscription" element={<Register />} />
+                    <Route path="a-propos" element={<About />} />
+                    <Route path="mentions-legales" element={<LegalNotice />} />
+                    <Route path="confidentialite" element={<Privacy />} />
                     <Route
                         path="gestion/seances"
                         element={

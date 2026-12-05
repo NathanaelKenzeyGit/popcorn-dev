@@ -14,11 +14,13 @@ use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
  */
 class UserRepository extends ServiceEntityRepository implements PasswordUpgraderInterface
 {
+    // ! __construct : indique à Doctrine l'entité que ce dépôt lit en base
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, User::class);
     }
 
+    // ! upgradePassword : enregistre un nouveau hachage du mot de passe quand Symfony le renforce (code généré)
     /**
      * Used to upgrade (rehash) the user's password automatically over time.
      */

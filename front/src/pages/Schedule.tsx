@@ -6,6 +6,7 @@ import VersionBadge from "../components/VersionBadge";
 import { formatScreening } from "../dates";
 import type { Screening } from "../types";
 
+// ! Schedule : la page « Programmation », la semaine choisie dans l'adresse
 function Schedule() {
     // ? La semaine demandée se lit dans l'adresse : /programmation?debut=2026-11-30
     const [searchParams] = useSearchParams();
@@ -13,6 +14,8 @@ function Schedule() {
 
     return (
         <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
+            <title>Programmation · Popcorn</title>
+            <meta name="description" content="Les séances de la semaine au Popcorn, cinéma indépendant à Lyon." />
             <h1 className="page-title">Programmation</h1>
             {/* ? key : une autre semaine, une liste neuve, avec un état remis à zéro */}
             <ScreeningList key={start} start={start} />
@@ -20,14 +23,17 @@ function Schedule() {
     );
 }
 
+// ! ScreeningList : la liste des séances de la semaine demandée
 function ScreeningList({ start }: { start: string }) {
     // ? null : pas encore reçu ; [] : reçu, et il n'y a rien
     const [screenings, setScreenings] = useState<Screening[] | null>(null);
     const [error, setError] = useState(false);
 
+    // ! useEffect : charge les séances à l'arrivée et à chaque changement de semaine
     useEffect(() => {
         let ignore = false;
 
+        // ! loadScreenings : demande les séances au serveur (la semaine courante si aucune date)
         async function loadScreenings() {
             try {
                 const url = start ? `/api/screenings?start=${start}` : "/api/screenings";

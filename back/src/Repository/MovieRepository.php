@@ -11,10 +11,12 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class MovieRepository extends ServiceEntityRepository
 {
+    // ! __construct : indique à Doctrine l'entité que ce dépôt lit en base
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Movie::class);
     }
+    // ! findMoviesNowShowing : les films à l'affiche (ceux qui ont au moins une séance à venir), avec leurs genres
     /**
      * @return Movie[]
      */

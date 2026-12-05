@@ -11,6 +11,7 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class RateRepository extends ServiceEntityRepository
 {
+    // ! __construct : indique à Doctrine l'entité que ce dépôt lit en base
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Rate::class);

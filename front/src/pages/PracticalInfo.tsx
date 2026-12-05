@@ -14,15 +14,18 @@ const sections = [
     { id: "salles", title: "Les salles" },
 ];
 
+// ! PracticalInfo : la page « Infos pratiques » (tarifs, salles, accès)
 function PracticalInfo() {
     // ? Tableaux vides au départ : les listes se remplissent quand l'API répond
     const [rates, setRates] = useState<Rate[]>([]);
     const [rooms, setRooms] = useState<Room[]>([]);
     const [error, setError] = useState(false);
 
+    // ! useEffect : au montage, charge les tarifs et les salles
     useEffect(() => {
         let ignore = false;
 
+        // ! loadInfo : demande les tarifs puis les salles au serveur
         async function loadInfo() {
             try {
                 const receivedRates = await apiCall<Rate[]>("/api/rates");
@@ -44,6 +47,9 @@ function PracticalInfo() {
 
     return (
         <div className="mx-auto flex max-w-2xl flex-col gap-12 px-6 py-12">
+            
+            <title>Infos pratiques · Popcorn</title>
+            <meta name="description" content="Adresse, accès et tarifs du Popcorn, 12 rue des Lanternes à Lyon." />
             <h1 className="page-title">Infos pratiques</h1>
             {error && (
                 <Alert type="error">Les tarifs et les salles n'ont pas pu être chargés. Réessayez plus tard.</Alert>

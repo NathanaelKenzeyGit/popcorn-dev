@@ -10,6 +10,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class ScreeningController extends AbstractController
 {
+    // ! listScreeningsOfWeek : GET /api/screenings?start=, les séances des 7 jours à partir de la date (400 si la date est mal écrite)
     #[Route('/api/screenings', methods: ['GET'])]
     public function listScreeningsOfWeek(Request $request, ScreeningRepository $screeningRepository): JsonResponse
     {

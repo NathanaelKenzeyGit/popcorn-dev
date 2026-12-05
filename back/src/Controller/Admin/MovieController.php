@@ -20,12 +20,14 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 #[IsGranted("ROLE_MANAGER")]
 class MovieController extends ApiController
 {
+    // ! __construct : reçoit de Symfony les outils du contrôleur (injection de dépendances)
     public function __construct(
         private MovieRepository $movieRepository,
         private ValidatorInterface $validator,
         private EntityManagerInterface $entityManager,
     ) {}
 
+    // ! createMovie : POST /api/admin/movies, le gérant ajoute un film (422 si un champ est refusé)
     #[Route("", methods: ["POST"])]
     public function createMovie(Request $request): JsonResponse
     {
@@ -45,6 +47,7 @@ class MovieController extends ApiController
         return $this->json($movie->toArray(), 201);
     }
 
+    // ! updateMovie : PUT /api/admin/movies/{id}, enregistre la fiche modifiée du film
     // ? PUT /api/admin/movies/{id} : le gérant corrige la fiche d'un film
     #[Route("/{id}", requirements: ["id" => "\d+"], methods: ["PUT"])]
     public function updateMovie(int $id, Request $request): JsonResponse
@@ -74,6 +77,7 @@ class MovieController extends ApiController
         return $this->json($movie->toArray());
     }
 
+    // ! deleteMovie : DELETE /api/admin/movies/{id}, supprime le film (409 s'il a encore des séances)
     // ? DELETE /api/admin/movies/{id} : le gérant retire un film du catalogue
     #[Route("/{id}", requirements: ["id" => "\d+"], methods: ["DELETE"])]
     public function deleteMovie(int $id): Response
@@ -100,6 +104,7 @@ class MovieController extends ApiController
         return new Response(null, 204);
     }
 
+    // ! uploadMoviePoster : POST /api/admin/movies/{id}/poster, enregistre l'affiche envoyée pour le film
     // ? multipart/form-data : un fichier ne voyage pas en JSON
     // ? POST et pas PUT : PHP ne lit les fichiers envoyés ($request->files) qu'en POST
     #[Route("/{id}/poster", requirements: ["id" => "\d+"], methods: ["POST"])]
@@ -155,6 +160,7 @@ class MovieController extends ApiController
         return $this->json($movie->toArray());
     }
 
+    // ! fillMovieFromData : recopie les champs du JSON reçu dans le film
     // ? Recopie le JSON reçu dans le film ; une valeur absente ou illisible est refusée ensuite par les #[Assert] de Movie
     private function fillMovieFromData(Movie $movie, InputBag $payload): void
     {
@@ -175,6 +181,7 @@ class MovieController extends ApiController
         $movie->setReleaseDate($releaseDate);
     }
 
+    // ! listMovies : GET /api/admin/movies, tous les films pour l'espace du gérant
     // ? Tous les films, même sans séance : un film tout juste créé doit pouvoir être programmé
     // ? (la liste publique /api/movies ne rend que les films à l'affiche)
     // ? Même adresse que createMovie, mais GET : le routeur les distingue par la méthode HTTP

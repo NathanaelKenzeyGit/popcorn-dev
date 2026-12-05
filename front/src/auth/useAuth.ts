@@ -13,7 +13,7 @@ export type Auth = {
 // ? Le canal : le Provider y diffuse un Auth ; null tant qu'aucun Provider n'entoure le composant
 export const AuthContext = createContext<Auth | null>(null);
 
-// ? Le hook que les composants utilisent : const { user } = useAuth();
+// ! useAuth : le hook que les composants utilisent pour savoir qui est connecté : const { user } = useAuth();
 export function useAuth(): Auth {
     // ? Lit ce que le Provider diffuse sur le canal
     const auth = useContext(AuthContext);

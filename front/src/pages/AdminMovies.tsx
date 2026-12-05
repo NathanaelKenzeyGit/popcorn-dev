@@ -16,6 +16,7 @@ type MovieForm = {
 
 const emptyMovie: MovieForm = { title: "", synopsis: "", director: "", duration: "", releaseDate: "" };
 
+// ! AdminMovies : l'espace du gérant pour les films (liste, ajout, modification, suppression, affiche)
 function AdminMovies() {
     const [fields, setFields] = useState<MovieForm>(emptyMovie);
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -33,9 +34,11 @@ function AdminMovies() {
 
     const [posterFile, setPosterFile] = useState<File | null>(null);
 
+    // ! useEffect : charge la liste des films, puis la recharge après chaque écriture (reloadCount)
     useEffect(() => {
         let ignore = false;
 
+        // ! loadPageData : demande tous les films au serveur
         async function loadPageData() {
             try {
                 const receivedMovies = await apiCall<Movie[]>("/api/admin/movies");
@@ -55,6 +58,7 @@ function AdminMovies() {
         // ? Tableau de dépendances : au premier affichage, puis à chaque changement de reloadCount
     }, [reloadCount]);
 
+    // ! handleSubmit : ajoute le film (POST) ou enregistre la modification (PUT)
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         setSending(true);
@@ -95,6 +99,7 @@ function AdminMovies() {
         }
     }
 
+    // ! startEditing : remplit le formulaire avec le film choisi et passe en modification
     function startEditing(movie: Movie) {
         setFields({
             title: movie.title,
@@ -109,6 +114,7 @@ function AdminMovies() {
         setPosterFile(null);
     }
 
+    // ! cancelEditing : vide le formulaire et revient à l'ajout
     function cancelEditing() {
         setFields(emptyMovie);
         setEditingId(null);
@@ -124,6 +130,7 @@ function AdminMovies() {
         return <p>Chargement…</p>;
     }
 
+    // ! confirmDelete : supprime le film confirmé ; refus 409 s'il a encore des séances
     async function confirmDelete() {
         if (movieToDelete === null) {
             return;
@@ -145,6 +152,7 @@ function AdminMovies() {
             setMovieToDelete(null);
         }
     }
+    // ! uploadPoster : envoie l'affiche du film en cours de modification (FormData)
     async function uploadPoster() {
         if (editingId === null || posterFile === null) {
             return;
@@ -173,6 +181,7 @@ function AdminMovies() {
 
     return (
         <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
+            <title>Gestion des films · Popcorn</title>
             <h1 className="page-title">Gestion des films</h1>
             <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
                 {error && <Alert type="error">{error}</Alert>}

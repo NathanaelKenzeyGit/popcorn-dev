@@ -14,8 +14,10 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class AppFixtures extends Fixture
 {
+    // ! __construct : reçoit l'outil qui hache les mots de passe des comptes d'essai
     public function __construct(private UserPasswordHasherInterface $hasher) {}
 
+    // ! load : remplit la base du jeu d'essai (genres, salles, tarifs, films, séances, comptes)
     public function load(ObjectManager $manager): void
     {
         // ? Les genres

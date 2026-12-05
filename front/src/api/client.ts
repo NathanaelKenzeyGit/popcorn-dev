@@ -1,10 +1,11 @@
-// ? Une erreur qui garde le code de la réponse : 404, 422, 500…
+// ! ApiError : une erreur qui garde le code de la réponse (404, 422, 500…) et les messages du serveur
 export class ApiError extends Error {
     // ? Le code HTTP de la réponse
     status: number;
     // ? Les messages du serveur, un par champ (réponse 422)
     errors: Record<string, string>;
 
+    // ! constructor : range le code, le message et les messages par champ dans l'erreur
     constructor(status: number, message: string, errors: Record<string, string> = {}) {
         // ? super : laisse la classe Error ranger le message
         super(message);
@@ -13,7 +14,7 @@ export class ApiError extends Error {
     }
 }
 
-// ? Le seul endroit du front qui appelle fetch
+// ! apiCall : le seul endroit du front qui appelle fetch ; rend les données, ou lève une ApiError
 // ? <T> : le type des données attendues, choisi à l'appel
 export async function apiCall<T>(url: string, options: RequestInit = {}): Promise<T> {
     // ? Un seul envoi : la requête part une fois, avec les étiquettes préparées

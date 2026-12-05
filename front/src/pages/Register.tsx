@@ -9,6 +9,7 @@ import { useAuth } from "../auth/useAuth";
 
 const emptyRegistration: Registration = { email: "", nickname: "", password: "" };
 
+// ! Register : la page de création de compte
 function Register() {
     // ? Ce que la personne tape dans le formulaire
     const [fields, setFields] = useState<Registration>(emptyRegistration);
@@ -23,7 +24,7 @@ function Register() {
     // ? Pour changer de page après l'inscription
     const navigate = useNavigate();
 
-    // ? Envoi du formulaire : le serveur crée le compte et ouvre la session
+    // ! handleSubmit : envoi du formulaire : le serveur crée le compte et ouvre la session
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         // ? Sans ça, le navigateur recharge la page et React perd tout
         event.preventDefault();
@@ -52,6 +53,7 @@ function Register() {
     }
     return (
         <section className="mx-auto flex max-w-md flex-col gap-6 px-6 py-12">
+            <title>Inscription · Popcorn</title>
             <h1 className="page-title">Inscription</h1>
             <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
                 {error && <Alert type="error">{error}</Alert>}

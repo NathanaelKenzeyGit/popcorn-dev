@@ -7,6 +7,7 @@ type StatsBannerProps = {
     stats: Stat[];
 };
 
+// ! StatsBanner : les chiffres du cinéma, reçus en prop, en liste de définitions (dl)
 function StatsBanner({ stats }: StatsBannerProps) {
     return (
         <section aria-label="Le cinéma en chiffres" className="mx-auto max-w-6xl px-6 pt-12">

@@ -9,6 +9,7 @@ import { useAuth } from "../auth/useAuth";
 
 const emptyCredentials: Credentials = { email: "", password: "" };
 
+// ! Login : la page de connexion
 function Login() {
     const [fields, setFields] = useState<Credentials>(emptyCredentials);
     const [error, setError] = useState("");
@@ -18,6 +19,7 @@ function Login() {
     // ? Pour changer de page après la connexion
     const navigate = useNavigate();
 
+    // ! handleSubmit : envoie les identifiants ; si c'est bon, met à jour la personne connectée et revient à l'accueil
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         setSending(true);
@@ -43,6 +45,7 @@ function Login() {
 
     return (
         <section className="mx-auto flex max-w-md flex-col gap-6 px-6 py-12">
+            <title>Connexion · Popcorn</title>
             <h1 className="page-title">Connexion</h1>
             <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
                 {error && <Alert type="error">{error}</Alert>}

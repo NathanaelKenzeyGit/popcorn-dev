@@ -10,6 +10,7 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
 #[AsEventListener]
 class LogoutListener
 {
+    // ! __invoke : à la déconnexion, répond 204 au lieu de rediriger
     public function __invoke(LogoutEvent $event): void
     {
         $event->setResponse(new Response(null, 204));

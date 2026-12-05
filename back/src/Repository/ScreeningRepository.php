@@ -12,11 +12,13 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class ScreeningRepository extends ServiceEntityRepository
 {
+    // ! __construct : indique à Doctrine l'entité que ce dépôt lit en base
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Screening::class);
     }
 
+    // ! findScreeningsOfWeek : les séances des 7 jours à partir de la date, avec film, salle et genres en une requête
     public function findScreeningsOfWeek(\DateTimeImmutable $start): array
     {
         return $this->createQueryBuilder('s')
@@ -32,6 +34,7 @@ class ScreeningRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+    // ! findScreeningsInRoomAroundDate : les séances de la salle dans les 24 h autour de la date, pour tester un chevauchement
     /**
      * ? Les séances de la salle qui commencent moins de 24 h avant ou après $start.
      * ? 24 h : aucun film ne dure plus, donc une séance plus éloignée ne peut pas gêner.
