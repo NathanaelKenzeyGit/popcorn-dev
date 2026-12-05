@@ -21,7 +21,7 @@ function PracticalInfo() {
     const [rooms, setRooms] = useState<Room[]>([]);
     const [error, setError] = useState(false);
 
-// ! useEffect : au montage, charge les tarifs et les salles
+    // ! useEffect : au montage, charge les tarifs et les salles
     useEffect(() => {
         let ignore = false;
 

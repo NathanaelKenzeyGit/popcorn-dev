@@ -32,7 +32,7 @@ function MovieInfo({ id }: { id: string }) {
     const [notFound, setNotFound] = useState(false);
     const [error, setError] = useState(false);
 
-// ! useEffect : charge le film et ses séances, à chaque changement d'id
+    // ! useEffect : charge le film et ses séances, à chaque changement d'id
     useEffect(() => {
         let ignore = false;
 

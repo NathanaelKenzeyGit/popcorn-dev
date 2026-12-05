@@ -11,7 +11,7 @@ function About() {
     const [rooms, setRooms] = useState<Room[]>([]);
     const [error, setError] = useState(false);
 
-// ! useEffect : au montage, charge les salles
+    // ! useEffect : au montage, charge les salles
     useEffect(() => {
         let ignore = false;
 

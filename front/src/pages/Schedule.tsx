@@ -29,7 +29,7 @@ function ScreeningList({ start }: { start: string }) {
     const [screenings, setScreenings] = useState<Screening[] | null>(null);
     const [error, setError] = useState(false);
 
-// ! useEffect : charge les séances à l'arrivée et à chaque changement de semaine
+    // ! useEffect : charge les séances à l'arrivée et à chaque changement de semaine
     useEffect(() => {
         let ignore = false;
 

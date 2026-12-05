@@ -35,7 +35,7 @@ function AdminScreenings() {
     const [sending, setSending] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [screeningToDelete, setScreeningToDelete] = useState<Screening | null>(null);
-// ! useEffect : charge séances, films et salles, puis les recharge après chaque écriture (reloadCount)
+    // ! useEffect : charge séances, films et salles, puis les recharge après chaque écriture (reloadCount)
     useEffect(() => {
         let ignore = false;
 

@@ -10,7 +10,7 @@ function AllMovies() {
     const [movies, setMovies] = useState<Movie[] | null>(null);
     const [error, setError] = useState(false);
 
-// ! useEffect : au montage, charge tous les films à l'affiche
+    // ! useEffect : au montage, charge tous les films à l'affiche
     useEffect(() => {
         let ignore = false;
 

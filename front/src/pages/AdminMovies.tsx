@@ -34,7 +34,7 @@ function AdminMovies() {
 
     const [posterFile, setPosterFile] = useState<File | null>(null);
 
-// ! useEffect : charge la liste des films, puis la recharge après chaque écriture (reloadCount)
+    // ! useEffect : charge la liste des films, puis la recharge après chaque écriture (reloadCount)
     useEffect(() => {
         let ignore = false;
 
