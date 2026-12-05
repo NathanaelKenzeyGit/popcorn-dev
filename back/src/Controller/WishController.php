@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Controller;
+
+use App\Repository\MovieRepository;
+use App\Repository\WishRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use App\Entity\User;
+use App\Entity\Wish;
+use Symfony\Component\HttpFoundation\JsonResponse;
+
+#[Route('/api/wishes')]
+#[IsGranted('ROLE_USER')]
+final class WishController extends ApiController
+{
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        private MovieRepository $movieRepository,
+        private WishRepository $wishRepository,
+    ) {}
+    // ? Le membre vient de la session (#[CurrentUser]), jamais de la requête : il ne touche que ses envies
+    #[Route('/{movieId}', requirements: ['movieId' => '\d+'], methods: ['POST'])]
+    public function addWish(int $movieId, #[CurrentUser] User $user): JsonResponse
+    {
+        // ? Je recupere l'id à partir de l'id reçu en adresse
+        $movie = $this->movieRepository->find($movieId);
+        // ? Film introuvable : 404
+        if ($movie === null) {
+            return $this->createNotFoundResponse("Ce film n'existe pas.");
+        }
+        // ? Je cehrche une ENVIE de ce MEMBRE pour ce FILM 
+        $existingWish = $this->wishRepository->findOneBy([
+            "user" => $user,
+            "movie" => $movie,
+        ]);
+        // ? Previens d'un double clique d'un utilisateur 
+        if ($existingWish !== null) {
+            return $this->json(["movieId" => $movie->getId()]);
+        }
+        // ? Je remplis mon objet apres mes verifications
+        $wish = new Wish();
+        $wish->setUser($user);
+        $wish->setMovie($movie);
+        $wish->setAddedAt(new \DateTimeImmutable());
+        // ? Je prepare et j'execute ma requete
+        $this->entityManager->persist($wish);
+        $this->entityManager->flush();
+        // ? Je renvoie une 201 , symfony renvoie 200 par defaut
+        return $this->json(["movieId" => $movie->getId()], 201);
+    }
+}
