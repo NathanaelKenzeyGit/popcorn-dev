@@ -23,7 +23,7 @@ final class WishController extends ApiController
         private WishRepository $wishRepository,
     ) {}
 
-    // ? Le membre vient de la session (#[CurrentUser]), jamais de la requête : il ne touche que ses envies
+    // ! Le membre vient de la session (#[CurrentUser]), jamais de la requête : il ne touche que ses envies
     #[Route('/{movieId}', requirements: ['movieId' => '\d+'], methods: ['POST'])]
     public function addWish(int $movieId, #[CurrentUser] User $user): JsonResponse
     {
@@ -53,7 +53,7 @@ final class WishController extends ApiController
         // ? Je renvoie une 201 , symfony renvoie 200 par defaut
         return $this->json(["movieId" => $movie->getId()], 201);
     }
-
+    // !
     #[Route('/{movieId}', requirements: ['movieId' => '\d+'], methods: ['DELETE'])]
     public function removeWish(int $movieId, #[CurrentUser] User $user): Response
     {
@@ -78,7 +78,7 @@ final class WishController extends ApiController
         return new Response(null, 204);
     }
 
-    // ? GET /api/wishes : la liste des envies du membre connecté
+    // ! GET /api/wishes : la liste des envies du membre connecté
     #[Route('', methods: ['GET'])]
     public function listWishes(#[CurrentUser] User $user): JsonResponse
     {
