@@ -11,6 +11,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Entity\User;
 use App\Entity\Wish;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 #[Route('/api/wishes')]
 #[IsGranted('ROLE_USER')]
@@ -31,7 +32,7 @@ final class WishController extends ApiController
         if ($movie === null) {
             return $this->createNotFoundResponse("Ce film n'existe pas.");
         }
-        // ? Je cehrche une ENVIE de ce MEMBRE pour ce FILM 
+        // ? Je cherche une ENVIE de ce MEMBRE pour ce FILM 
         $existingWish = $this->wishRepository->findOneBy([
             "user" => $user,
             "movie" => $movie,
@@ -50,5 +51,28 @@ final class WishController extends ApiController
         $this->entityManager->flush();
         // ? Je renvoie une 201 , symfony renvoie 200 par defaut
         return $this->json(["movieId" => $movie->getId()], 201);
+    }
+    #[Route('/{movieId}', requirements: ['movieId' => '\d+'], methods: ['DELETE'])]
+    public function removeWish(int $movieId, #[CurrentUser] User $user): Response
+    {
+
+        // ? Je recupere l'id à partir de l'id reçu en adresse
+        $movie = $this->movieRepository->find($movieId);
+        // ? Film introuvable : 404
+        if ($movie === null) {
+            return $this->createNotFoundResponse("Ce film n'existe pas.");
+        }
+        $wish = $this->wishRepository->findOneBy([
+            "user" => $user,
+            "movie" => $movie,
+        ]);
+        // ? Si elle existe je la supprime
+        // ? Pas de persist : l'objet sort de findOneBy, Doctrine le suit déjà
+        if ($wish !== null) {
+            $this->entityManager->remove($wish);
+            $this->entityManager->flush();
+        }
+        // ? 204 n'a pas de corpds
+        return new Response(null, 204);
     }
 }
