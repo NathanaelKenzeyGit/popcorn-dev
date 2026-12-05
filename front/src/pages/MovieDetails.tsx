@@ -12,12 +12,15 @@ function MovieDetails() {
     const id = params.id ?? "";
 
     return (
-        <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
+        // ? La section ne limite plus la largeur : le bandeau doit pouvoir prendre tout l'écran
+        <section>
             {/* ? key : un autre film, une fiche neuve, avec un état remis à zéro */}
             <MovieInfo key={id} id={id} />
         </section>
     );
 }
+
+const container = "mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12";
 
 function MovieInfo({ id }: { id: string }) {
     // ! null : pas encore reçu
@@ -58,62 +61,97 @@ function MovieInfo({ id }: { id: string }) {
 
     if (notFound) {
         return (
-            <>
+            <div className={container}>
                 <title>{"Film introuvable · Popcorn"}</title>
                 <h1 className="page-title">Film introuvable</h1>
                 <p>Ce film n'existe pas ou n'est plus à l'affiche.</p>
                 <Link to="/films" className="btn btn-primary self-start">
                     Voir tous les films
                 </Link>
-            </>
+            </div>
         );
     }
     if (error) {
-        return <Alert type="error">Le film n'a pas pu être chargé. Réessayez plus tard.</Alert>;
+        return (
+            <div className={container}>
+                <Alert type="error">Le film n'a pas pu être chargé. Réessayez plus tard.</Alert>
+            </div>
+        );
     }
     if (movie === null) {
-        return <p>Chargement du film…</p>;
+        return (
+            <div className={container}>
+                <p>Chargement du film…</p>
+            </div>
+        );
     }
     return (
         <>
-            {/* ? Une seule chaîne : <title> n'accepte qu'un seul texte, d'où le template literal */}
             <title>{`${movie.title} · Popcorn`}</title>
-            {/* ? Le synopsis du film sert de description : chaque fiche a la sienne */}
             <meta name="description" content={movie.synopsis} />
 
-            <h1 className="page-title">{movie.title}</h1>
-            <p className="text-base-content/70">
-                {movie.director},{" "}
-                <time dateTime={movie.releaseDate}>{formatYear.format(new Date(movie.releaseDate))}</time>
-                {movie.duration} min
-            </p>
-            <ul className="flex flex-wrap gap-2" aria-label="Genres">
-                {movie.genres.map((genre) => (
-                    <li key={genre} className="badge badge-ghost">
-                        {genre}
-                    </li>
-                ))}
-            </ul>
-            <p className="max-w-prose">{movie.synopsis}</p>
+            <div className="relative overflow-hidden bg-neutral">
+                {movie.poster && (
+                    <img
+                        src={movie.poster}
+                        alt=""
+                        className="absolute inset-0 h-full w-full object-cover opacity-20 blur-xl"
+                    />
+                )}
+                {/* ? relative : le contenu passe au-dessus de l'image floue */}
+                <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-6 py-12 md:flex-row md:items-end">
+                    {movie.poster && (
+                        <img
+                            src={movie.poster}
+                            alt={`Affiche de ${movie.title}`}
+                            className="rounded-box aspect-2/3 w-2/3 object-cover md:w-64"
+                        />
+                    )}
+                    <div className="flex flex-col gap-4">
+                        <h1 className="page-title">{movie.title}</h1>
+                        <p className="text-base-content/70">
+                            {movie.director} ·{" "}
+                            <time dateTime={movie.releaseDate}>{formatYear.format(new Date(movie.releaseDate))}</time> ·{" "}
+                            {movie.duration} min
+                        </p>
+                        <ul className="flex flex-wrap gap-2" aria-label="Genres">
+                            {movie.genres.map((genre) => (
+                                <li key={genre} className="badge badge-secondary">
+                                    {genre}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+            </div>
 
-            <h2 className="section-title">Séances</h2>
-            {movieScreenings.length === 0 ? (
-                <p>Aucune séance cette semaine pour ce film.</p>
-            ) : (
-                <ul className="list">
-                    {movieScreenings.map((screening) => (
-                        <li key={screening.id} className="list-row items-center">
-                            <p className="list-col-grow">
-                                <time dateTime={screening.startsAt}>
-                                    {formatScreening.format(new Date(screening.startsAt))}
-                                </time>
-                                , salle {screening.room.name}
-                            </p>
-                            <VersionBadge version={screening.version} />
-                        </li>
-                    ))}
-                </ul>
-            )}
+            {/* ? Sous le bandeau : synopsis et séances, en deux colonnes à partir de md */}
+            <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-2">
+                <div className="flex flex-col gap-4">
+                    <h2 className="section-title">Synopsis</h2>
+                    <p className="max-w-prose">{movie.synopsis}</p>
+                </div>
+                <div className="flex flex-col gap-4">
+                    <h2 className="section-title">Séances</h2>
+                    {movieScreenings.length === 0 ? (
+                        <p>Aucune séance cette semaine pour ce film.</p>
+                    ) : (
+                        <ul className="list">
+                            {movieScreenings.map((screening) => (
+                                <li key={screening.id} className="list-row items-center">
+                                    <p className="list-col-grow">
+                                        <time dateTime={screening.startsAt}>
+                                            {formatScreening.format(new Date(screening.startsAt))}
+                                        </time>
+                                        , salle {screening.room.name}
+                                    </p>
+                                    <VersionBadge version={screening.version} />
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            </div>
         </>
     );
 }
