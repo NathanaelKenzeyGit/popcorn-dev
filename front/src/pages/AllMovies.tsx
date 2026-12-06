@@ -34,9 +34,9 @@ function AllMovies() {
 
     return (
         <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
-            <title>Tous les films · Popcorn</title>
+            <title>À l'affiche · Popcorn</title>
             <meta name="description" content="Tous les films à l'affiche au Popcorn, cinéma indépendant à Lyon." />
-            <h1 className="page-title">Tous les films</h1>
+            <h1 className="page-title">À l'affiche</h1>
             <MovieGrid movies={movies} error={error} />
         </section>
     );

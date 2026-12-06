@@ -39,7 +39,7 @@ function App() {
                                 <AdminScreenings />
                             </ProtectedRoute>
                         }
-                    />{" "}
+                    />
                     <Route
                         path="gestion/films"
                         element={

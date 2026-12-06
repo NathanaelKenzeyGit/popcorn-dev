@@ -33,14 +33,6 @@ class Screening
     #[Assert\NotNull(message: "Veuillez choisir une salle.")]
     private ?Room $room = null;
 
-    #[ORM\Version]
-    #[ORM\Column(type: 'integer')]
-    private int $revision = 1;
-
-    public function getRevision(): int
-    {
-        return $this->revision;
-    }
     public function getId(): ?int
     {
         return $this->id;

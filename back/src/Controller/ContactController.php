@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Dto\ContactMessage;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,7 +12,7 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
-class ContactController extends AbstractController
+class ContactController extends ApiController
 {
     // ! sendContactMessage : POST /api/contact, valide le message du visiteur puis l'envoie par e-mail au cinéma
     #[Route('/api/contact', methods: ['POST'])]
@@ -36,16 +35,11 @@ class ContactController extends AbstractController
         $contactMessage->message = trim($payload->getString('message'));
 
         // ? Les règles écrites dans ContactMessage (#[Assert\...])
-        $errors = [];
-        foreach ($validator->validate($contactMessage) as $violation) {
-            // ? ??= garde le premier message quand un champ enfreint deux règles
-            $errors[$violation->getPropertyPath()] ??= $violation->getMessage();
+        $violations = $validator->validate($contactMessage);
+        $rejection = $this->rejectIfEntityInvalid($violations);
+        if ($rejection !== null) {
+            return $rejection;
         }
-
-        if ($errors !== []) {
-            return $this->json(['errors' => $errors], 422);
-        }
-
         $subject = 'Popcorn : question d\'un visiteur';
         if ($contactMessage->type === 'private_hire') {
             $subject = 'Popcorn : demande de privatisation';
