@@ -53,7 +53,8 @@ function Navbar() {
         <header className="navbar bg-base-100 shadow-sm">
             {/* ? À gauche : le menu burger (petit écran seulement) et le logo */}
             <div className="navbar-start">
-                <div className="dropdown xl:hidden">
+                {/* ? Une <nav> aussi sur petit écran : une seule des deux est visible, elles portent le même nom */}
+                <nav className="dropdown xl:hidden" aria-label="Navigation principale">
                     <div tabIndex={0} role="button" className="btn btn-accent" aria-label="Ouvrir le menu">
                         Menu
                     </div>
@@ -63,7 +64,7 @@ function Navbar() {
                     >
                         <NavLinks isManager={isManager} />
                     </ul>
-                </div>
+                </nav>
                 <Link to="/" className="btn btn-ghost text-xl">
                     Popcorn
                 </Link>

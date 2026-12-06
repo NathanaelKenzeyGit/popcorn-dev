@@ -15,6 +15,8 @@ import AdminMovies from "./pages/AdminMovies";
 import About from "./pages/About";
 import LegalNotice from "./pages/LegalNotice";
 import Privacy from "./pages/Privacy";
+import NotFound from "./pages/NotFound";
+
 function App() {
     return (
         <div className="flex flex-col min-h-screen">
@@ -48,7 +50,7 @@ function App() {
                             </ProtectedRoute>
                         }
                     />
-                    <Route path="*" element={<p>Page introuvable</p>} />
+                    <Route path="*" element={<NotFound />} />
                 </Routes>
             </main>
             <Footer />

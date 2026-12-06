@@ -58,7 +58,7 @@ function MovieGrid({ movies, error }: MovieGridProps) {
     return (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {movies.map((movie) => (
-                <MovieCard key={movie.id} movie={movie} />
+                <MovieCard key={movie.id} movie={movie} headingLevel={2} />
             ))}
         </div>
     );

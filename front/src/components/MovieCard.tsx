@@ -3,10 +3,15 @@ import type { Movie } from "../types";
 
 type MovieCardProps = {
     movie: Movie;
+    // ? Niveau du titre de la carte : 3 par défaut (sous un h2), 2 quand la grille est juste sous le h1
+    headingLevel?: 2 | 3;
 };
 
 // ! MovieCard : la carte d'un film dans une liste (affiche si elle existe, titre, réalisateur, durée, lien vers sa fiche)
-function MovieCard({ movie }: MovieCardProps) {
+function MovieCard({ movie, headingLevel = 3 }: MovieCardProps) {
+    // ? Une variable qui commence par une majuscule s'utilise comme une balise en JSX
+    const Heading = headingLevel === 2 ? "h2" : "h3";
+
     return (
         <article className="card card-border bg-base-100">
             {movie.poster && (
@@ -15,7 +20,7 @@ function MovieCard({ movie }: MovieCardProps) {
                 </figure>
             )}
             <div className="card-body">
-                <h3 className="card-title">{movie.title}</h3>
+                <Heading className="card-title">{movie.title}</Heading>
                 <p className="text-base-content/70">
                     {movie.director}, {movie.duration} min
                 </p>
