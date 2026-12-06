@@ -4,7 +4,6 @@ namespace App\Controller;
 
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,7 +14,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-class AccountController extends AbstractController
+class AccountController extends ApiController
 {
     // ! registerUser : POST /api/register, crée le compte membre (mot de passe haché) et ouvre la session
     #[Route('/api/register', methods: ['POST'])]
@@ -37,26 +36,27 @@ class AccountController extends AbstractController
         $user->setRegisteredAt(new \DateTimeImmutable());
 
         // ? Les règles écrites dans User (#[Assert\...] et #[UniqueEntity])
-        $errors = [];
-        foreach ($validator->validate($user) as $violation) {
-            $errors[$violation->getPropertyPath()] ??= $violation->getMessage();
-        }
+        // ? Les règles écrites dans User (#[Assert\...] et #[UniqueEntity])
+        $violations = $validator->validate($user);
 
         // ? Le mot de passe n'est pas une propriété validée de User (on n'y garde que le hachage) : ses règles sont ici
         $passwordRules = [
-            new Assert\Length(min: 10, max: 4096, minMessage: 'Le mot de passe doit faire au moins {{ limit }} caractères.'),
+            new Assert\Length(min: 10, max: 128, minMessage: 'Le mot de passe doit faire au moins {{ limit }} caractères.', maxMessage: 'Le mot de passe ne doit pas dépasser {{ limit }} caractères.'),
             new Assert\Regex(pattern: '/[A-Z]/', message: 'Le mot de passe doit contenir une majuscule.'),
             new Assert\Regex(pattern: '/[0-9]/', message: 'Le mot de passe doit contenir un chiffre.'),
             new Assert\Regex(pattern: '/[^a-zA-Z0-9]/', message: 'Le mot de passe doit contenir un caractère spécial.'),
         ];
-        foreach ($validator->validate($password, $passwordRules) as $violation) {
-            $errors['password'] ??= $violation->getMessage();
-        }
 
-        if ($errors !== []) {
-            return $this->json(['errors' => $errors], 422);
-        }
+        // ? atPath("password") range ces erreurs sous le champ "password", puis addAll les ajoute à la liste de User
+        $violations->addAll(
+            $validator->startContext()->atPath('password')->validate($password, $passwordRules)->getViolations()
+        );
 
+        // ? Une seule liste : ApiController la transforme en réponse 422
+        $rejection = $this->rejectIfEntityInvalid($violations);
+        if ($rejection !== null) {
+            return $rejection;
+        }
         // ? Empreinte à sens unique : la base ne contient jamais le mot de passe
         $user->setPassword($hasher->hashPassword($user, $password));
         $entityManager->persist($user);
