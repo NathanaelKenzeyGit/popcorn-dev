@@ -47,12 +47,12 @@ function About() {
             <title>À propos · Popcorn</title>
             <meta
                 name="description"
-                content="Deux salles, un comptoir et des films choisis un par un. Voici qui nous sommes et ce qui se prépare."
+                content="Trois salles, un comptoir et des films choisis un par un. Voici qui nous sommes et ce qui se prépare."
             />
 
             <PageHero
                 title={"Le Popcorn, \ncinéma indépendant à Lyon."}
-                text="Deux salles, un comptoir et des films choisis un par un. Voici qui nous sommes et ce qui se prépare."
+                text="Trois salles, un comptoir et des films choisis un par un. Voici qui nous sommes et ce qui se prépare."
                 link="/programmation"
                 linkLabel="Voir la programmation"
                 video="/projecteur.webm"

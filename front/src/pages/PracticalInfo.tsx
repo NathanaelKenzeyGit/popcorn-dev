@@ -40,7 +40,6 @@ function PracticalInfo() {
 
     return (
         <div className="mx-auto flex max-w-2xl flex-col gap-12 px-6 py-12">
-            
             <title>Infos pratiques · Popcorn</title>
             <meta name="description" content="Adresse, accès et tarifs du Popcorn, 12 rue des Lanternes à Lyon." />
             <h1 className="page-title">Infos pratiques</h1>
@@ -98,7 +97,7 @@ function PracticalInfo() {
             <section id="accessibilite" className="flex flex-col gap-4">
                 <h2 className="section-title">Accessibilité</h2>
                 <p className="max-w-prose">
-                    L'entrée et les deux salles sont de plain-pied, avec des emplacements pour fauteuils roulants dans
+                    L'entrée et les trois salles sont de plain-pied, avec des emplacements pour fauteuils roulants dans
                     chaque salle. La salle Truffaut est équipée d'une boucle magnétique, et les toilettes sont adaptées.
                 </p>
                 <p className="max-w-prose">

@@ -34,10 +34,10 @@ function Home() {
     return (
         <>
             <title>Popcorn · Cinéma indépendant à Lyon</title>
-            <meta name="description" content="Le cinéma indépendant du quartier : deux salles, des films choisis." />
+            <meta name="description" content="Le cinéma indépendant du quartier : trois salles, des films choisis." />
             <PageHero
                 title="Popcorn"
-                text="Le cinéma indépendant du quartier : deux salles, des films choisis."
+                text="Le cinéma indépendant du quartier : trois salles, des films choisis."
                 link="/programmation"
                 linkLabel="Voir la programmation"
                 video="/popcorn.webm"
