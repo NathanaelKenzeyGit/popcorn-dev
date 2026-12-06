@@ -4,7 +4,7 @@ import { apiCall } from "../api/client";
 
 const links = [
     { path: "/programmation", label: "Programmation" },
-    { path: "/films", label: "Tous les films" },
+    { path: "/films", label: "À l'affiche" },
     { path: "/infos-pratiques", label: "Infos pratiques" },
     { path: "/contact", label: "Contact" },
     { path: "/a-propos", label: "À propos" },
