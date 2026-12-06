@@ -4,7 +4,6 @@ import Alert from "../components/Alert";
 import { apiCall, ApiError } from "../api/client";
 import type { SubmitEvent } from "react";
 import Field from "../components/Field";
-import ConfirmDialog from "../components/ConfirmDialog";
 
 type MovieForm = {
     title: string;
@@ -27,8 +26,6 @@ function AdminMovies() {
     const [movies, setMovies] = useState<Movie[] | null>(null);
 
     const [reloadCount, setReloadCount] = useState(0);
-
-    const [movieToDelete, setMovieToDelete] = useState<Movie | null>(null);
 
     const [posterFile, setPosterFile] = useState<File | null>(null);
 
@@ -119,26 +116,26 @@ function AdminMovies() {
         return <p>Chargement…</p>;
     }
 
-    // ! confirmDelete : supprime le film confirmé ; refus 409 s'il a encore des séances
-    async function confirmDelete() {
-        if (movieToDelete === null) {
+    // ! deleteMovie : demande confirmation au navigateur, puis supprime le film ; refus 409 s'il a encore des séances
+    async function deleteMovie(movie: Movie) {
+        // ? window.confirm bloque la page et renvoie true (OK) ou false (Annuler)
+        if (!window.confirm(`Supprimer le film « ${movie.title} » ?`)) {
             return;
         }
         setError("");
         try {
-            await apiCall(`/api/admin/movies/${movieToDelete.id}`, { method: "DELETE" });
-            if (editingId === movieToDelete.id) {
+            await apiCall(`/api/admin/movies/${movie.id}`, { method: "DELETE" });
+            if (editingId === movie.id) {
                 cancelEditing();
             }
         } catch (caught) {
             if (caught instanceof ApiError && caught.status === 409) {
                 setError(caught.message);
             } else {
-                setError("La suppresion du film a échoué. Veuillez réessayer plus tard.");
+                setError("La suppression du film a échoué. Veuillez réessayer plus tard.");
             }
         } finally {
             setReloadCount(reloadCount + 1);
-            setMovieToDelete(null);
         }
     }
     // ! uploadPoster : envoie l'affiche du film en cours de modification (FormData)
@@ -299,7 +296,7 @@ function AdminMovies() {
                                     <button
                                         type="button"
                                         className="btn btn-error"
-                                        onClick={() => setMovieToDelete(movie)}
+                                        onClick={() => deleteMovie(movie)}
                                     >
                                         Supprimer
                                     </button>
@@ -309,14 +306,6 @@ function AdminMovies() {
                     </tbody>
                 </table>
             </div>
-            <ConfirmDialog
-                open={movieToDelete !== null}
-                title="Supprimer le film ?"
-                onConfirm={confirmDelete}
-                onCancel={() => setMovieToDelete(null)}
-            >
-                {movieToDelete && movieToDelete.title}
-            </ConfirmDialog>
         </section>
     );
 }

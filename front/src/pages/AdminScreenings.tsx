@@ -6,7 +6,6 @@ import VersionBadge from "../components/VersionBadge";
 import { formatScreening } from "../dates";
 import Field from "../components/Field";
 import type { SubmitEvent } from "react";
-import ConfirmDialog from "../components/ConfirmDialog";
 
 type ScreeningForm = {
     movieId: string;
@@ -33,7 +32,6 @@ function AdminScreenings() {
     const [error, setError] = useState("");
     const [sending, setSending] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
-    const [screeningToDelete, setScreeningToDelete] = useState<Screening | null>(null);
     // ! useEffect : charge séances, films et salles, puis les recharge après chaque écriture (reloadCount)
     useEffect(() => {
         // ! loadPageData : demande les séances, les films et les salles au serveur
@@ -121,21 +119,22 @@ function AdminScreenings() {
         setErrors({});
         setError("");
     }
-    // ! confirmDelete : supprime la séance confirmée, puis recharge la liste
-    async function confirmDelete() {
-        if (screeningToDelete === null) {
+    // ! deleteScreening : demande confirmation au navigateur, supprime la séance, puis recharge la liste
+    async function deleteScreening(screening: Screening) {
+        // ? window.confirm bloque la page et renvoie true (OK) ou false (Annuler)
+        const when = formatScreening.format(new Date(screening.startsAt));
+        if (!window.confirm(`Supprimer la séance « ${screening.movie.title} », ${when} ?`)) {
             return;
         }
         try {
-            await apiCall(`/api/admin/screenings/${screeningToDelete.id}`, { method: "DELETE" });
-            if (editingId === screeningToDelete.id) {
+            await apiCall(`/api/admin/screenings/${screening.id}`, { method: "DELETE" });
+            if (editingId === screening.id) {
                 cancelEditing();
             }
         } catch {
             setError("La suppression a échoué. Réessayez plus tard.");
         } finally {
             setReloadCount(reloadCount + 1);
-            setScreeningToDelete(null);
         }
     }
 
@@ -248,7 +247,7 @@ function AdminScreenings() {
                                         <button
                                             type="button"
                                             className="btn btn-ghost"
-                                            onClick={() => setScreeningToDelete(screening)}
+                                            onClick={() => deleteScreening(screening)}
                                         >
                                             Supprimer
                                         </button>
@@ -259,18 +258,6 @@ function AdminScreenings() {
                     </table>
                 </div>
             )}
-            <ConfirmDialog
-                open={screeningToDelete !== null}
-                title="Supprimer la séance ?"
-                onConfirm={confirmDelete}
-                onCancel={() => setScreeningToDelete(null)}
-            >
-                {screeningToDelete && (
-                    <>
-                        {screeningToDelete.movie.title}, {formatScreening.format(new Date(screeningToDelete.startsAt))}
-                    </>
-                )}
-            </ConfirmDialog>
         </section>
     );
 }
