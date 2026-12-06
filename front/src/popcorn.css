@@ -62,8 +62,6 @@
     --font-body: "Sofia Sans Variable", system-ui, sans-serif;
 
     --text-caption: 0.8rem;
-    --text-lead: 1.25rem;
-    --text-card-heading: 1.5625rem;
     --text-section-title: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
     --text-page-title: clamp(2.75rem, 1.4rem + 4.4vw, 5rem);
 }
@@ -89,8 +87,7 @@
     @layer popcorn {
         /* --- Titres : capitales étroites ---------------------------------- */
         .page-title,
-        .section-title,
-        .card-heading {
+        .section-title {
             font-family: var(--font-heading);
             font-weight: 800;
             text-transform: uppercase;
@@ -103,13 +100,6 @@
         }
         .section-title {
             font-size: var(--text-section-title);
-        }
-        .card-heading {
-            font-size: var(--text-card-heading);
-        }
-        .lead {
-            font-size: var(--text-lead);
-            max-width: 34ch;
         }
 
         /* --- Boutons ------------------------------------------------------ */
@@ -159,24 +149,15 @@
             --btn-bg: var(--color-base-200);
             --btn-border: transparent;
         }
-        /* Les trois façons de désactiver : l'attribut disabled d'un <button>,
-       la classe btn-disabled, et aria-disabled="true" sur un lien. */
-        .btn:is(:disabled, .btn-disabled, [aria-disabled="true"]) {
+        /* Les deux façons de désactiver : l'attribut disabled d'un <button>,
+       et aria-disabled="true" sur un lien. */
+        .btn:is(:disabled, [aria-disabled="true"]) {
             background: var(--color-base-200);
             color: var(--color-disabled);
             border-color: var(--color-base-300);
         }
 
         /* --- Champs ------------------------------------------------------- */
-        .field {
-            display: grid;
-            gap: 0.25rem;
-        }
-        .field > label,
-        .field > legend {
-            font-size: 0.875rem;
-            font-weight: 650;
-        }
         .input,
         .select {
             width: 100%;
@@ -185,7 +166,7 @@
         .textarea {
             width: 100%;
         }
-        :is(.input, .select, .textarea):not(.input-error, .select-error, .textarea-error) {
+        :is(.input, .select, .textarea) {
             --input-color: var(--color-border);
         }
         :is(.input, .textarea)::placeholder {
@@ -195,10 +176,6 @@
         :is(.input, .select, .textarea):is(:focus, :focus-within) {
             outline: 2px solid var(--color-primary);
             outline-offset: 2px;
-        }
-        .hint {
-            font-size: 0.875rem;
-            color: var(--color-muted);
         }
         .hint-error {
             font-size: 0.875rem;
@@ -215,21 +192,6 @@
             height: auto;
             padding: 0.15rem 0.55rem;
         }
-        .badge-genre {
-            background: transparent;
-            border-color: var(--color-border);
-            color: var(--color-base-content);
-        }
-        .badge-vf {
-            background: var(--color-base-content);
-            border-color: var(--color-base-content);
-            color: var(--color-base-100);
-        }
-        .badge-vostfr {
-            background: var(--color-secondary);
-            border-color: var(--color-secondary);
-            color: var(--color-secondary-content);
-        }
 
         /* --- Alertes ------------------------------------------------------ */
         .alert {
@@ -240,50 +202,11 @@
             display: block;
         }
 
-        /* --- Navigation --------------------------------------------------- */
-        .nav-link {
-            padding: 0.5rem 0.15rem;
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: var(--color-base-content);
-            transition: color 0.18s;
-        }
-        .nav-link:hover {
-            color: var(--color-primary);
-        }
-        /* NavLink de React Router pose aria-current="page" sur le lien de la page ouverte. */
-        /* Une bordure plutôt qu'une ombre : elle reste visible en contraste forcé.
-       Le remplissage du bas perd 3 px pour que le lien garde sa hauteur. */
-        .nav-link[aria-current="page"] {
-            border-bottom: 3px solid var(--color-primary);
-            padding-bottom: calc(0.5rem - 3px);
-        }
-
-        /* --- Carte de film et séances ------------------------------------- */
+        /* --- Carte de film ----------------------------------------------- */
         /* La carte est celle de daisyUI : class="card card-border".
        Le thème ne change que la couleur de sa bordure. */
         .card-border {
             border-color: var(--color-border);
-        }
-        .screening {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.3rem 0.35rem 0.3rem 0.65rem;
-            border: var(--border) solid var(--color-border);
-            border-radius: var(--radius-selector);
-            font-size: 0.875rem;
-            transition:
-                background-color 0.18s,
-                border-color 0.18s;
-        }
-        .screening:hover {
-            background: var(--color-base-200);
-            border-color: var(--color-base-content);
-        }
-        .screening b {
-            font-weight: 750;
-            font-variant-numeric: tabular-nums;
         }
 
         /* --- Tableau de gestion ------------------------------------------- */
