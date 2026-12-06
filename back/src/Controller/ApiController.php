@@ -6,7 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Validator\ConstraintViolationListInterface;
 
-// ? Classe parente de tous les contrôleurs de l'API : la forme des réponses d'erreur est écrite une seule fois
+// ? Classe parente des contrôleurs qui renvoient des erreurs (422, 404) : leur forme est écrite une seule fois
 // ? abstract : elle ne s'instancie pas, elle sert seulement à être étendue
 abstract class ApiController extends AbstractController
 {

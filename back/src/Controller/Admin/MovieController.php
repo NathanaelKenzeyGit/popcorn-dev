@@ -48,7 +48,6 @@ class MovieController extends ApiController
     }
 
     // ! updateMovie : PUT /api/admin/movies/{id}, enregistre la fiche modifiée du film
-    // ? PUT /api/admin/movies/{id} : le gérant corrige la fiche d'un film
     #[Route("/{id}", requirements: ["id" => "\d+"], methods: ["PUT"])]
     public function updateMovie(int $id, Request $request): JsonResponse
     {
@@ -78,7 +77,6 @@ class MovieController extends ApiController
     }
 
     // ! deleteMovie : DELETE /api/admin/movies/{id}, supprime le film (409 s'il a encore des séances)
-    // ? DELETE /api/admin/movies/{id} : le gérant retire un film du catalogue
     #[Route("/{id}", requirements: ["id" => "\d+"], methods: ["DELETE"])]
     public function deleteMovie(int $id): Response
     {
@@ -161,7 +159,7 @@ class MovieController extends ApiController
     }
 
     // ! fillMovieFromData : recopie les champs du JSON reçu dans le film
-    // ? Recopie le JSON reçu dans le film ; une valeur absente ou illisible est refusée ensuite par les #[Assert] de Movie
+    // ? Une valeur absente ou illisible est refusée ensuite par les #[Assert] de Movie
     private function fillMovieFromData(Movie $movie, InputBag $payload): void
     {
         $movie->setTitle($payload->getString("title"));

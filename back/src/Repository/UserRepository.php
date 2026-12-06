@@ -21,7 +21,6 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     }
 
     // ! upgradePassword : enregistre un nouveau hachage du mot de passe quand Symfony le renforce (code généré)
-
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
     {
         if (!$user instanceof User) {

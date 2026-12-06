@@ -15,8 +15,6 @@ class Genre
     #[ORM\Column(length: 50)]
     private ?string $label = null;
 
-
-
     public function getId(): ?int
     {
         return $this->id;

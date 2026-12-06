@@ -36,7 +36,6 @@ class AccountController extends ApiController
         $user->setRegisteredAt(new \DateTimeImmutable());
 
         // ? Les règles écrites dans User (#[Assert\...] et #[UniqueEntity])
-        // ? Les règles écrites dans User (#[Assert\...] et #[UniqueEntity])
         $violations = $validator->validate($user);
 
         // ? Le mot de passe n'est pas une propriété validée de User (on n'y garde que le hachage) : ses règles sont ici
