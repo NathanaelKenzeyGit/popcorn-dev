@@ -71,14 +71,15 @@ class AppFixtures extends Fixture
         $manager->persist($perfect);
 
         // ? Les séances : date, version, film, salle
+        // ? Dates relatives (« dans 2 jours à 20 h 45 ») : le jeu d'essai reste à venir, quel que soit le jour où on le charge
         $schedule = [
-            ['2026-11-30 18:00', 'VF', $regne, $truffaut],
-            ['2026-11-30 20:30', 'VF', $anatomie, $truffaut],
-            ['2026-12-01 20:45', 'VOSTFR', $perfect, $tati],
-            ['2026-12-02 14:00', 'VF', $regne, $tati],
-            ['2026-12-04 20:30', 'VF', $anatomie, $truffaut],
-            ['2026-12-05 18:00', 'VOSTFR', $perfect, $truffaut],
-            ['2026-12-06 16:00', 'VF', $regne, $tati],
+            ['+1 day 18:00', 'VF', $regne, $truffaut],
+            ['+1 day 20:30', 'VF', $anatomie, $truffaut],
+            ['+2 days 20:45', 'VOSTFR', $perfect, $tati],
+            ['+3 days 14:00', 'VF', $regne, $tati],
+            ['+4 days 20:30', 'VF', $anatomie, $truffaut],
+            ['+5 days 18:00', 'VOSTFR', $perfect, $truffaut],
+            ['+6 days 16:00', 'VF', $regne, $tati],
         ];
         foreach ($schedule as [$date, $version, $movie, $room]) {
             $screening = (new Screening())
