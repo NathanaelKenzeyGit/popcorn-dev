@@ -3,11 +3,10 @@
 namespace App\Controller;
 
 use App\Repository\MovieRepository;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
-class MovieController extends AbstractController
+class MovieController extends ApiController
 {
     // ! listMoviesNowShowing : GET /api/movies, les films à l'affiche
     #[Route('/api/movies', methods: ['GET'])]
@@ -28,7 +27,7 @@ class MovieController extends AbstractController
     {
         $movie = $movieRepository->find($id);
         if ($movie === null) {
-            return $this->json(['error' => 'Ce film n\'existe pas.'], 404);
+            return $this->createNotFoundResponse('Ce film n\'existe pas.');
         }
 
         return $this->json($movie->toArray());
