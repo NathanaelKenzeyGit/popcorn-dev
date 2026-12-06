@@ -71,29 +71,26 @@ function Navbar() {
                             Connexion
                         </Link>
                     ))}
-                {/* Mobile */}
-                <div className="dropdown dropdown-end lg:hidden">
-                    <div tabIndex={0} role="button" className="btn btn-ghost">
-                        Menu
-                    </div>
-                    <ul
-                        tabIndex={-1}
-                        className="menu dropdown-content bg-base-200 rounded-box z-1 mt-3 w-max p-2 shadow"
-                    >
-                        {links.map((link) => (
-                            <li key={link.path}>
-                                <NavLink
-                                    to={link.path}
-                                    className={linkClass}
-                                    onClick={(event) => event.currentTarget.blur()}
-                                >
-                                    {link.label}
-                                </NavLink>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
             </nav>
+            {/* Mobile */}
+            <div className="dropdown dropdown-end lg:hidden">
+                <div tabIndex={0} role="button" className="btn btn-ghost">
+                    Menu
+                </div>
+                <ul tabIndex={-1} className="menu dropdown-content bg-base-200 rounded-box z-1 mt-3 w-max p-2 shadow">
+                    {links.map((link) => (
+                        <li key={link.path}>
+                            <NavLink
+                                to={link.path}
+                                className={linkClass}
+                                onClick={(event) => event.currentTarget.blur()}
+                            >
+                                {link.label}
+                            </NavLink>
+                        </li>
+                    ))}
+                </ul>
+            </div>
         </header>
     );
 }
