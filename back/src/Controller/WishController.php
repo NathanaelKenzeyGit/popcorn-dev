@@ -29,7 +29,7 @@ final class WishController extends ApiController
     #[Route('/{movieId}', requirements: ['movieId' => '\d+'], methods: ['POST'])]
     public function addWish(int $movieId, #[CurrentUser] User $user): JsonResponse
     {
-        // ? Je recupere l'id à partir de l'id reçu en adresse
+        // ? Je recupere l'id du film reçu en adresse
         $movie = $this->movieRepository->find($movieId);
         // ? Film introuvable : 404
         if ($movie === null) {
@@ -40,7 +40,7 @@ final class WishController extends ApiController
             "user" => $user,
             "movie" => $movie,
         ]);
-        // ? Previens d'un double clique d'un utilisateur 
+        // ? Previent d'un double clique 
         if ($existingWish !== null) {
             return $this->json(["movieId" => $movie->getId()]);
         }
@@ -60,7 +60,7 @@ final class WishController extends ApiController
     public function removeWish(int $movieId, #[CurrentUser] User $user): Response
     {
 
-        // ? Je recupere l'id à partir de l'id reçu en adresse
+        // ? Je recupere l'id du film reçu en adresse
         $movie = $this->movieRepository->find($movieId);
         // ? Film introuvable : 404
         if ($movie === null) {
@@ -76,7 +76,7 @@ final class WishController extends ApiController
             $this->entityManager->remove($wish);
             $this->entityManager->flush();
         }
-        // ? 204 n'a pas de corpds
+        // ? 204 n'a pas de corps
         return new Response(null, 204);
     }
 
@@ -85,7 +85,6 @@ final class WishController extends ApiController
     public function listWishes(#[CurrentUser] User $user): JsonResponse
     {
         $wishesOfUser = $this->wishRepository->findBy(["user" => $user], ["addedAt" => "DESC"]);
-        // ? Je renvoie les films, pas les envies : le front réutilise le type Movie et MovieCard
         $data = [];
         foreach ($wishesOfUser as $wish) {
             $data[] = $wish->getMovie()->toArray();
