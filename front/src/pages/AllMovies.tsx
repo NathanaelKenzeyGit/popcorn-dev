@@ -12,24 +12,18 @@ function AllMovies() {
 
     // ! useEffect : au montage, charge tous les films à l'affiche
     useEffect(() => {
-        let ignore = false;
-
         // ! loadMovies : demande les films au serveur
         async function loadMovies() {
             try {
                 // ? Déjà triés par titre : c'est la requête SQL qui trie
                 const receivedMovies = await apiCall<Movie[]>("/api/movies");
-                if (!ignore) setMovies(receivedMovies);
+                setMovies(receivedMovies);
             } catch {
-                if (!ignore) setError(true);
+                setError(true);
             }
         }
 
         loadMovies();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
     }, []);
 
     return (

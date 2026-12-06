@@ -23,26 +23,19 @@ function PracticalInfo() {
 
     // ! useEffect : au montage, charge les tarifs et les salles
     useEffect(() => {
-        let ignore = false;
-
         // ! loadInfo : demande les tarifs puis les salles au serveur
         async function loadInfo() {
             try {
                 const receivedRates = await apiCall<Rate[]>("/api/rates");
                 const receivedRooms = await apiCall<Room[]>("/api/rooms");
-                if (ignore) return;
                 setRates(receivedRates);
                 setRooms(receivedRooms);
             } catch {
-                if (!ignore) setError(true);
+                setError(true);
             }
         }
 
         loadInfo();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
     }, []);
 
     return (

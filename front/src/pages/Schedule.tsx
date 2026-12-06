@@ -26,23 +26,17 @@ function ScreeningList() {
 
     // ! useEffect : charge les séances à l'arrivée
     useEffect(() => {
-        let ignore = false;
-
         // ! loadScreenings : demande les séances au serveur
         async function loadScreenings() {
             try {
                 const received = await apiCall<Screening[]>("/api/screenings");
-                if (!ignore) setScreenings(received);
+                setScreenings(received);
             } catch {
-                if (!ignore) setError(true);
+                setError(true);
             }
         }
 
         loadScreenings();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
     }, []);
 
     if (error) {

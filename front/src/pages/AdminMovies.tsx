@@ -26,8 +26,6 @@ function AdminMovies() {
 
     const [movies, setMovies] = useState<Movie[] | null>(null);
 
-    const [loadError, setLoadError] = useState(false);
-
     const [reloadCount, setReloadCount] = useState(0);
 
     const [movieToDelete, setMovieToDelete] = useState<Movie | null>(null);
@@ -36,25 +34,19 @@ function AdminMovies() {
 
     // ! useEffect : charge la liste des films, puis la recharge après chaque écriture (reloadCount)
     useEffect(() => {
-        let ignore = false;
-
         // ! loadPageData : demande tous les films au serveur
         async function loadPageData() {
             try {
                 const receivedMovies = await apiCall<Movie[]>("/api/admin/movies");
-                if (!ignore) {
-                    setMovies(receivedMovies);
-                }
+                setMovies(receivedMovies);
             } catch {
-                if (!ignore) setLoadError(true);
+                // ? Liste vide et message au-dessus du formulaire
+                setMovies([]);
+                setError("Les films n'ont pas pu être chargés. Réessayez plus tard.");
             }
         }
 
         loadPageData();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
         // ? Tableau de dépendances : au premier affichage, puis à chaque changement de reloadCount
     }, [reloadCount]);
 
@@ -123,9 +115,6 @@ function AdminMovies() {
         setPosterFile(null);
     }
 
-    if (loadError) {
-        return <Alert type="error">Les films n'ont pas pu être chargés. Réessayez plus tard.</Alert>;
-    }
     if (movies === null) {
         return <p>Chargement…</p>;
     }
@@ -249,7 +238,7 @@ function AdminMovies() {
                         </Field>
                         <button
                             type="button"
-                            className="btn btn-secondary btn-sm"
+                            className="btn btn-secondary"
                             onClick={uploadPoster}
                             disabled={sending || posterFile === null}
                         >
@@ -302,14 +291,14 @@ function AdminMovies() {
                                     {/* ? Fonction fléchée : startEditing attend le clic au lieu de s'exécuter à l'affichage */}
                                     <button
                                         type="button"
-                                        className="btn btn-ghost btn-sm"
+                                        className="btn btn-ghost"
                                         onClick={() => startEditing(movie)}
                                     >
                                         Modifier
                                     </button>
                                     <button
                                         type="button"
-                                        className="btn btn-error btn-sm"
+                                        className="btn btn-error"
                                         onClick={() => setMovieToDelete(movie)}
                                     >
                                         Supprimer

@@ -13,24 +13,17 @@ function About() {
 
     // ! useEffect : au montage, charge les salles
     useEffect(() => {
-        let ignore = false;
-
         // ! loadAbout : demande les salles au serveur
         async function loadAbout() {
             try {
                 const receivedRooms = await apiCall<Room[]>("/api/rooms");
-                if (ignore) return;
                 setRooms(receivedRooms);
             } catch {
-                if (!ignore) setError(true);
+                setError(true);
             }
         }
 
         loadAbout();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
     }, []);
     // ? reduce additionne les places de toutes les salles, en partant de 0
     const seats = rooms.reduce((total, room) => total + room.capacity, 0);

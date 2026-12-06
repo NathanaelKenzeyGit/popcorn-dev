@@ -24,7 +24,6 @@ function AdminScreenings() {
     // ? [] au départ : les listes déroulantes restent vides en attendant
     const [movies, setMovies] = useState<Movie[]>([]);
     const [rooms, setRooms] = useState<Room[]>([]);
-    const [loadError, setLoadError] = useState(false);
     // ? Augmenté après chaque écriture : relance le useEffect, qui relit les listes
     const [reloadCount, setReloadCount] = useState(0);
 
@@ -37,8 +36,6 @@ function AdminScreenings() {
     const [screeningToDelete, setScreeningToDelete] = useState<Screening | null>(null);
     // ! useEffect : charge séances, films et salles, puis les recharge après chaque écriture (reloadCount)
     useEffect(() => {
-        let ignore = false;
-
         // ! loadPageData : demande les séances, les films et les salles au serveur
         async function loadPageData() {
             try {
@@ -46,28 +43,20 @@ function AdminScreenings() {
                 const receivedScreenings = await apiCall<Screening[]>("/api/screenings");
                 const receivedMovies = await apiCall<Movie[]>("/api/admin/movies");
                 const receivedRooms = await apiCall<Room[]>("/api/rooms");
-                // ? Trois instructions sous le même if : des accolades
-                if (!ignore) {
-                    setScreenings(receivedScreenings);
-                    setMovies(receivedMovies);
-                    setRooms(receivedRooms);
-                }
+                setScreenings(receivedScreenings);
+                setMovies(receivedMovies);
+                setRooms(receivedRooms);
             } catch {
-                if (!ignore) setLoadError(true);
+                // ? Liste vide et message au-dessus du formulaire
+                setScreenings([]);
+                setError("Les séances n'ont pas pu être chargées. Réessayez plus tard.");
             }
         }
 
         loadPageData();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
         // ? Tableau de dépendances : au premier affichage, puis à chaque changement de reloadCount
     }, [reloadCount]);
 
-    if (loadError) {
-        return <Alert type="error">Les séances n'ont pas pu être chargées. Réessayez plus tard.</Alert>;
-    }
     if (screenings === null) {
         return <p>Chargement…</p>;
     }
@@ -251,14 +240,14 @@ function AdminScreenings() {
                                     <td className="flex gap-2">
                                         <button
                                             type="button"
-                                            className="btn btn-ghost btn-sm"
+                                            className="btn btn-ghost"
                                             onClick={() => startEditing(screening)}
                                         >
                                             Modifier
                                         </button>
                                         <button
                                             type="button"
-                                            className="btn btn-ghost btn-sm"
+                                            className="btn btn-ghost"
                                             onClick={() => setScreeningToDelete(screening)}
                                         >
                                             Supprimer

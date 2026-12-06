@@ -16,26 +16,19 @@ function Home() {
 
     // ! useEffect : au montage, charge les films et les salles
     useEffect(() => {
-        let ignore = false;
-
         // ! loadHome : demande les films puis les salles au serveur
         async function loadHome() {
             try {
                 const receivedMovies = await apiCall<Movie[]>("/api/movies");
                 const receivedRooms = await apiCall<Room[]>("/api/rooms");
-                if (ignore) return;
                 setMovies(receivedMovies);
                 setRooms(receivedRooms);
             } catch {
-                if (!ignore) setError(true);
+                setError(true);
             }
         }
 
         loadHome();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
     }, []);
 
     return (
