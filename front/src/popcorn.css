@@ -109,8 +109,7 @@
             font-size: 1rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            /* 2,75rem (44 px) de haut pour tous les boutons : une cible facile à
-         toucher du doigt. btn-sm ne sert donc pas dans ce thème. */
+            /* 2,75rem (44 px) de haut pour tous les boutons : une cible facile à toucher du doigt. */
             height: auto;
             min-height: 2.75rem;
             padding-block: 0.5rem;

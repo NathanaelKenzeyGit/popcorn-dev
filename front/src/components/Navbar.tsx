@@ -82,12 +82,12 @@ function Navbar() {
                     (user ? (
                         <>
                             <span className="badge badge-primary badge-outline">{user.nickname}</span>
-                            <button type="button" className="btn btn-ghost btn-sm" onClick={logoutUser}>
+                            <button type="button" className="btn btn-ghost" onClick={logoutUser}>
                                 Se déconnecter
                             </button>
                         </>
                     ) : (
-                        <Link to="/connexion" className="btn btn-primary btn-sm">
+                        <Link to="/connexion" className="btn btn-primary">
                             Connexion
                         </Link>
                     ))}
