@@ -8,6 +8,7 @@ import type { Movie, Screening } from "../types";
 import WishButton from "../components/movie/WishButton";
 import Badge from "../components/ui/Badge";
 import ScreeningTime from "../components/movie/ScreeningTime";
+import MoviePoster from "../components/movie/MoviePoster";
 
 // ! MovieDetails : la page d'un film ; lit l'id dans l'adresse et le passe à MovieInfo
 function MovieDetails() {
@@ -107,13 +108,9 @@ function MovieInfo({ id }: { id: string }) {
                 )}
                 {/* ? relative : le contenu passe au-dessus de l'image floue */}
                 <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-6 py-12 md:flex-row md:items-end">
-                    {movie.poster && (
-                        <img
-                            src={movie.poster}
-                            alt={`Affiche de ${movie.title}`}
-                            className="rounded-box aspect-2/3 w-2/3 object-cover md:w-64"
-                        />
-                    )}
+                    <div className="w-2/3 md:w-64 rounded-box overflow-hidden shrink-0">
+                        <MoviePoster src={movie.poster} alt={`Affiche de ${movie.title}`} />
+                    </div>
                     <div className="flex flex-col gap-4">
                         <h1 className="page-title">{movie.title}</h1>
                         <p className="text-base-content/70">
