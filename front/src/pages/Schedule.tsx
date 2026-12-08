@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { apiCall } from "../api/client";
 import Alert from "../components/Alert";
 import VersionBadge from "../components/VersionBadge";
-import { formatScreening } from "../dates";
+import ScreeningTime from "../components/movie/ScreeningTime";
 import type { Screening } from "../types";
 
 // ! Schedule : la page « Programmation », les séances de la semaine
@@ -57,10 +57,7 @@ function ScreeningList() {
                             {screening.movie.title}
                         </Link>
                         <p className="text-base-content/70">
-                            <time dateTime={screening.startsAt}>
-                                {formatScreening.format(new Date(screening.startsAt))}
-                            </time>
-                            , salle {screening.room.name}
+                            <ScreeningTime startsAt={screening.startsAt} />, salle {screening.room.name}
                         </p>
                     </div>
                     <VersionBadge version={screening.version} />

@@ -6,6 +6,7 @@ import VersionBadge from "../components/VersionBadge";
 import { formatScreening } from "../dates";
 import Field from "../components/Field";
 import type { SubmitEvent } from "react";
+import ScreeningTime from "../components/movie/ScreeningTime";
 
 type ScreeningForm = {
     movieId: string;
@@ -122,6 +123,7 @@ function AdminScreenings() {
     // ! deleteScreening : demande confirmation au navigateur, supprime la séance, puis recharge la liste
     async function deleteScreening(screening: Screening) {
         // ? window.confirm bloque la page et renvoie true (OK) ou false (Annuler)
+        // ? Le formateur directement, pas ScreeningTime : window.confirm n'affiche que du texte, pas un composant
         const when = formatScreening.format(new Date(screening.startsAt));
         if (!window.confirm(`Supprimer la séance « ${screening.movie.title} », ${when} ?`)) {
             return;
@@ -229,9 +231,7 @@ function AdminScreenings() {
                                     <td>{screening.movie.title}</td>
                                     <td>{screening.room.name}</td>
                                     <td>
-                                        <time dateTime={screening.startsAt}>
-                                            {formatScreening.format(new Date(screening.startsAt))}
-                                        </time>
+                                        <ScreeningTime startsAt={screening.startsAt} />
                                     </td>
                                     <td>
                                         <VersionBadge version={screening.version} />

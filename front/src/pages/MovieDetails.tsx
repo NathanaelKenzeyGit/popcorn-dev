@@ -3,10 +3,11 @@ import { Link, useParams } from "react-router";
 import { apiCall, ApiError } from "../api/client";
 import Alert from "../components/Alert";
 import VersionBadge from "../components/VersionBadge";
-import { formatScreening, formatYear } from "../dates";
+import { formatYear } from "../dates";
 import type { Movie, Screening } from "../types";
 import WishButton from "../components/WishButton";
 import Badge from "../components/ui/Badge";
+import ScreeningTime from "../components/movie/ScreeningTime";
 
 // ! MovieDetails : la page d'un film ; lit l'id dans l'adresse et le passe à MovieInfo
 function MovieDetails() {
@@ -147,10 +148,7 @@ function MovieInfo({ id }: { id: string }) {
                             {movieScreenings.map((screening) => (
                                 <li key={screening.id} className="list-row items-center">
                                     <p className="list-col-grow">
-                                        <time dateTime={screening.startsAt}>
-                                            {formatScreening.format(new Date(screening.startsAt))}
-                                        </time>
-                                        , salle {screening.room.name}
+                                        <ScreeningTime startsAt={screening.startsAt} />, salle {screening.room.name}
                                     </p>
                                     <VersionBadge version={screening.version} />
                                 </li>
