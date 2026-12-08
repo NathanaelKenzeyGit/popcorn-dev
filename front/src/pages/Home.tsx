@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { apiCall } from "../api/client";
 import Alert from "../components/Alert";
 import StatsBanner from "../components/StatsBanner";
-import ServicesBanner from "../components/ServicesBanner";
 import MovieCard from "../components/MovieCard";
 import type { Movie, Room } from "../types";
 import PageHero from "../components/PageHero";
 import MovieGrid from "../components/movie/MovieGrid";
+import Section from "../components/layout/Section";
 
 // ! Home : la page d'accueil
 function Home() {
@@ -46,7 +46,6 @@ function Home() {
                 accent
             />
             <HomeContent movies={movies} rooms={rooms} error={error} />
-            <ServicesBanner />
         </>
     );
 }
@@ -76,7 +75,7 @@ function HomeContent({ movies, rooms, error }: HomeContentProps) {
     }
 
     // ? reduce additionne les places de toutes les salles, en partant de 0
-    const seats = rooms.reduce((total, room) => total + room.capacity, 0);
+    const seats: number = rooms.reduce((total, room) => total + room.capacity, 0);
     const stats = [
         { label: "Salles", value: rooms.length },
         { label: "Places au total", value: seats },
@@ -86,15 +85,13 @@ function HomeContent({ movies, rooms, error }: HomeContentProps) {
     return (
         <>
             <StatsBanner stats={stats} />
-
-            <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
-                <h2 className="section-title">À l'affiche</h2>
+            <Section title="À l'affiche">
                 <MovieGrid>
                     {movies.map((movie) => (
-                        <MovieCard movie={movie} key={movie.id} />
+                        <MovieCard key={movie.id} movie={movie} />
                     ))}
                 </MovieGrid>
-            </section>
+            </Section>
         </>
     );
 }

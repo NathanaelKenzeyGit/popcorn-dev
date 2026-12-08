@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import Section from "./layout/Section";
 
 const services = [
     {
@@ -24,8 +25,7 @@ const services = [
 // ! ServicesBanner : les trois services du cinéma (accessibilité, restauration, privatisation), en cartes
 function ServicesBanner() {
     return (
-        <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
-            <h2 className="section-title">Sur place et sur mesure</h2>
+        <Section title="Sur place et sur mesure">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 {services.map((service) => (
                     <article key={service.title} className="card card-border bg-base-100">
@@ -41,7 +41,7 @@ function ServicesBanner() {
                     </article>
                 ))}
             </div>
-        </section>
+        </Section>
     );
 }
 
