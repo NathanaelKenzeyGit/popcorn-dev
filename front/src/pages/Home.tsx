@@ -6,6 +6,7 @@ import ServicesBanner from "../components/ServicesBanner";
 import MovieCard from "../components/MovieCard";
 import type { Movie, Room } from "../types";
 import PageHero from "../components/PageHero";
+import MovieGrid from "../components/movie/MovieGrid";
 
 // ! Home : la page d'accueil
 function Home() {
@@ -88,11 +89,11 @@ function HomeContent({ movies, rooms, error }: HomeContentProps) {
 
             <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
                 <h2 className="section-title">À l'affiche</h2>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <MovieGrid>
                     {movies.map((movie) => (
-                        <MovieCard key={movie.id} movie={movie} />
+                        <MovieCard movie={movie} key={movie.id} />
                     ))}
-                </div>
+                </MovieGrid>
             </section>
         </>
     );
