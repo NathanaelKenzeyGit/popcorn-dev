@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiCall } from "../api/client";
-import Alert from "../components/Alert";
-import MovieCard from "../components/MovieCard";
+import Alert from "../components/ui/Alert";
+import MovieCard from "../components/movie/MovieCard";
 import MovieGrid from "../components/movie/MovieGrid";
 import type { Movie } from "../types";
 

@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { apiCall } from "../api/client";
-import Alert from "../components/Alert";
-import StatsBanner from "../components/StatsBanner";
-import MovieCard from "../components/MovieCard";
+import Alert from "../components/ui/Alert";
+import StatsBanner from "../components/ui/StatsBanner";
+import MovieCard from "../components/movie/MovieCard";
 import type { Movie, Room } from "../types";
-import PageHero from "../components/PageHero";
+import PageHero from "../components/layout/PageHero";
 import MovieGrid from "../components/movie/MovieGrid";
 import Section from "../components/layout/Section";
+import ServicesBanner from "../components/home/ServicesBanner";
+import { Link } from "react-router";
 
 // ! Home : la page d'accueil
 function Home() {
@@ -87,11 +89,15 @@ function HomeContent({ movies, rooms, error }: HomeContentProps) {
             <StatsBanner stats={stats} />
             <Section title="À l'affiche">
                 <MovieGrid>
-                    {movies.map((movie) => (
+                    {movies.slice(0, 3).map((movie) => (
                         <MovieCard key={movie.id} movie={movie} />
                     ))}
                 </MovieGrid>
+                <Link to="/films" className="link">
+                    Voir tous les films
+                </Link>
             </Section>
+            <ServicesBanner />
         </>
     );
 }

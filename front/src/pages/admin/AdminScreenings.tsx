@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { apiCall, ApiError } from "../api/client";
-import Alert from "../components/Alert";
-import type { Movie, Room, Screening } from "../types";
-import VersionBadge from "../components/VersionBadge";
-import { formatScreening } from "../dates";
-import Field from "../components/Field";
+import { apiCall, ApiError } from "../../api/client";
+import Alert from "../../components/ui/Alert";
+import type { Movie, Room, Screening } from "../../types";
+import VersionBadge from "../../components/movie/VersionBadge";
+import { formatScreening } from "../../dates";
+import Field from "../../components/ui/Field";
 import type { SubmitEvent } from "react";
-import ScreeningTime from "../components/movie/ScreeningTime";
+import ScreeningTime from "../../components/movie/ScreeningTime";
 
 type ScreeningForm = {
     movieId: string;

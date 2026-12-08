@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import Section from "./layout/Section";
+import Section from "../layout/Section";
 
 const services = [
     {

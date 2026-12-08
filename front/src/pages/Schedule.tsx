@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { apiCall } from "../api/client";
-import Alert from "../components/Alert";
-import VersionBadge from "../components/VersionBadge";
+import Alert from "../components/ui/Alert";
+import VersionBadge from "../components/movie/VersionBadge";
 import ScreeningTime from "../components/movie/ScreeningTime";
 import type { Screening } from "../types";
 

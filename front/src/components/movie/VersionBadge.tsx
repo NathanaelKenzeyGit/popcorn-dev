@@ -1,4 +1,4 @@
-import Badge from "./ui/Badge";
+import Badge from "../ui/Badge";
 
 type VersionBadgeProps = { version: "VF" | "VOSTFR" };
 

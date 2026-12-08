@@ -5,16 +5,16 @@ import PracticalInfo from "./pages/PracticalInfo";
 import Schedule from "./pages/Schedule";
 import AllMovies from "./pages/AllMovies";
 import Contact from "./pages/Contact";
-import Navbar from "./components/Navbar";
-import Footer from "./components/Footer";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
+import Navbar from "./components/layout/Navbar";
+import Footer from "./components/layout/Footer";
+import Login from "./pages/account/Login";
+import Register from "./pages/account/Register";
 import ProtectedRoute from "./auth/ProtectedRoute";
-import AdminScreenings from "./pages/AdminScreenings";
-import AdminMovies from "./pages/AdminMovies";
+import AdminScreenings from "./pages/admin/AdminScreenings";
+import AdminMovies from "./pages/admin/AdminMovies";
 import About from "./pages/About";
-import LegalNotice from "./pages/LegalNotice";
-import Privacy from "./pages/Privacy";
+import LegalNotice from "./pages/legal/LegalNotice";
+import Privacy from "./pages/legal/Privacy";
 import NotFound from "./pages/NotFound";
 
 function App() {

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { apiCall, ApiError } from "../api/client";
-import Alert from "../components/Alert";
-import VersionBadge from "../components/VersionBadge";
+import Alert from "../components/ui/Alert";
+import VersionBadge from "../components/movie/VersionBadge";
 import { formatYear } from "../dates";
 import type { Movie, Screening } from "../types";
-import WishButton from "../components/WishButton";
+import WishButton from "../components/movie/WishButton";
 import Badge from "../components/ui/Badge";
 import ScreeningTime from "../components/movie/ScreeningTime";
 

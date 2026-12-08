@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { useAuth } from "../auth/useAuth";
+import { useAuth } from "../../auth/useAuth";
 import { Link } from "react-router";
 import { Heart } from "lucide-react";
-import { apiCall } from "../api/client";
-import type { Movie } from "../types";
+import { apiCall } from "../../api/client";
+import type { Movie } from "../../types";
 
 type WishButtonProps = {
     movieId: number;

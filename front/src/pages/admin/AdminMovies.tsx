@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import type { Movie } from "../types";
-import Alert from "../components/Alert";
-import { apiCall, ApiError } from "../api/client";
+import type { Movie } from "../../types";
+import Alert from "../../components/ui/Alert";
+import { apiCall, ApiError } from "../../api/client";
 import type { SubmitEvent } from "react";
-import Field from "../components/Field";
-import Badge from "../components/ui/Badge";
+import Field from "../../components/ui/Field";
+import Badge from "../../components/ui/Badge";
 
 type MovieForm = {
     title: string;

@@ -1,10 +1,10 @@
-import PageHero from "../components/PageHero";
-import ImageText from "../components/ImageText";
-import StatsBanner from "../components/StatsBanner";
+import PageHero from "../components/layout/PageHero";
+import ImageText from "../components/layout/ImageText";
+import StatsBanner from "../components/ui/StatsBanner";
 import { useEffect, useState } from "react";
 import { apiCall } from "../api/client";
 import type { Room } from "../types";
-import Alert from "../components/Alert";
+import Alert from "../components/ui/Alert";
 
 // ! About : la page « À propos » (histoire du cinéma, ses salles lues dans l'API)
 function About() {

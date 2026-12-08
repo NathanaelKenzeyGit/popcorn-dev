@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import type { Movie } from "../types";
+import type { Movie } from "../../types";
 
 type MovieCardProps = {
     movie: Movie;

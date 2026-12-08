@@ -1,7 +1,7 @@
 import { Link, NavLink } from "react-router";
-import { useAuth } from "../auth/useAuth";
-import { apiCall } from "../api/client";
-import Badge from "./ui/Badge";
+import { useAuth } from "../../auth/useAuth";
+import { apiCall } from "../../api/client";
+import Badge from "../ui/Badge";
 
 const links = [
     { path: "/programmation", label: "Programmation" },
