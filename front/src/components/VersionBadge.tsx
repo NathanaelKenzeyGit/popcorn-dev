@@ -1,5 +1,8 @@
+import Badge from "./ui/Badge";
+
 type VersionBadgeProps = { version: "VF" | "VOSTFR" };
 
+// ? La forme longue de chaque version, lue au survol
 const longForms = {
     VF: "Version française",
     VOSTFR: "Version originale sous-titrée en français",
@@ -7,11 +10,13 @@ const longForms = {
 
 // ! VersionBadge : le badge VF ou VOSTFR d'une séance, avec la forme longue au survol
 function VersionBadge({ version }: VersionBadgeProps) {
-    const color = version === "VF" ? "badge-outline" : "badge-secondary";
+    // ? La variante se déduit de la version : pas besoin de la passer en prop
+    const variant = version === "VF" ? "outline" : "secondary";
+
     return (
-        <span className={`badge ${color}`} title={longForms[version]}>
+        <Badge variant={variant} title={longForms[version]}>
             {version}
-        </span>
+        </Badge>
     );
 }
 

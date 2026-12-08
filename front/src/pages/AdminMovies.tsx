@@ -4,6 +4,7 @@ import Alert from "../components/Alert";
 import { apiCall, ApiError } from "../api/client";
 import type { SubmitEvent } from "react";
 import Field from "../components/Field";
+import Badge from "../components/ui/Badge";
 
 type MovieForm = {
     title: string;
@@ -276,7 +277,7 @@ function AdminMovies() {
                                     {movie.poster ? (
                                         <img src={movie.poster} alt="" className="w-12 rounded" />
                                     ) : (
-                                        <span className="badge badge-dash">Pas d'affiche</span>
+                                        <Badge variant="dash">Pas d'affiche</Badge>
                                     )}
                                 </td>
 
@@ -286,18 +287,10 @@ function AdminMovies() {
                                 <td>{movie.releaseDate}</td>
                                 <td className="flex gap-2">
                                     {/* ? Fonction fléchée : startEditing attend le clic au lieu de s'exécuter à l'affichage */}
-                                    <button
-                                        type="button"
-                                        className="btn btn-ghost"
-                                        onClick={() => startEditing(movie)}
-                                    >
+                                    <button type="button" className="btn btn-ghost" onClick={() => startEditing(movie)}>
                                         Modifier
                                     </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-error"
-                                        onClick={() => deleteMovie(movie)}
-                                    >
+                                    <button type="button" className="btn btn-error" onClick={() => deleteMovie(movie)}>
                                         Supprimer
                                     </button>
                                 </td>

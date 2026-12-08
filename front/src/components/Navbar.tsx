@@ -1,6 +1,7 @@
 import { Link, NavLink } from "react-router";
 import { useAuth } from "../auth/useAuth";
 import { apiCall } from "../api/client";
+import Badge from "./ui/Badge";
 
 const links = [
     { path: "/programmation", label: "Programmation" },
@@ -82,7 +83,7 @@ function Navbar() {
                 {!loading &&
                     (user ? (
                         <>
-                            <span className="badge badge-primary badge-outline">{user.nickname}</span>
+                            <Badge variant="primary-outline">{user.nickname}</Badge>
                             <button type="button" className="btn btn-ghost" onClick={logoutUser}>
                                 Se déconnecter
                             </button>

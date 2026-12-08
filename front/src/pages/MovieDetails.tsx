@@ -6,6 +6,7 @@ import VersionBadge from "../components/VersionBadge";
 import { formatScreening, formatYear } from "../dates";
 import type { Movie, Screening } from "../types";
 import WishButton from "../components/WishButton";
+import Badge from "../components/ui/Badge";
 
 // ! MovieDetails : la page d'un film ; lit l'id dans l'adresse et le passe à MovieInfo
 function MovieDetails() {
@@ -121,8 +122,8 @@ function MovieInfo({ id }: { id: string }) {
                         </p>
                         <ul className="flex flex-wrap gap-2" aria-label="Genres">
                             {movie.genres.map((genre) => (
-                                <li key={genre} className="badge badge-secondary">
-                                    {genre}
+                                <li key={genre}>
+                                    <Badge variant="secondary">{genre}</Badge>
                                 </li>
                             ))}
                         </ul>
