@@ -21,7 +21,6 @@ use Symfony\Component\HttpFoundation\Response;
 #[IsGranted("ROLE_MANAGER")]
 class ScreeningController extends ApiController
 {
-    // ! __construct : reçoit de Symfony les outils du contrôleur (injection de dépendances)
     public function __construct(
         private ScreeningRepository $screeningRepository,
         private MovieRepository $movieRepository,
@@ -131,6 +130,7 @@ class ScreeningController extends ApiController
         $screening->setMovie($this->movieRepository->find($payload->getInt("movieId")));
         $screening->setRoom($this->roomRepository->find($payload->getInt("roomId")));
     }
+
     // ! rejectIfScreeningOverlaps : vérifie que la salle est libre (null si oui, sinon 422 avec la séance qui bloque)
     // ? Appelée après la validation : la salle et la date existent forcément ici
     private function rejectIfScreeningOverlaps(Screening $screening): ?JsonResponse

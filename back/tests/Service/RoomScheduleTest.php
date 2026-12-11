@@ -24,6 +24,20 @@ class RoomScheduleTest extends TestCase
         $this->dune = (new Movie())->setTitle("Dune")->setDuration(152);
     }
 
+    // ? Une séance posée pendant une autre, dans la même salle, est trouvée.
+    public function testOverlapInSameRoomIsFound(): void
+    {
+        // ? La salle est occupée de 20 h à 22 h 47 ; on veut poser une séance à 20 h 30.
+        $firstScreening = $this->buildScreening("2026-12-05 20:00", $this->truffaut);
+        $secondScreening = $this->buildScreening("2026-12-05 20:30", $this->truffaut);
+
+        $result = $this->roomSchedule->findOverlappingScreening($secondScreening, [$firstScreening]);
+
+        // ? assertSame : on attend la séance qui gêne elle-même, celle de 20 h.
+        $this->assertSame($firstScreening, $result);
+    }
+
+
     // ? Fabrique une séance de Dune, à l'heure et dans la salle demandées.
     private function buildScreening(string $startsAt, Room $room): Screening
     {
@@ -41,19 +55,6 @@ class RoomScheduleTest extends TestCase
 
         // ? Affirmer : 20 h 30 + 152 min + 15 min = 23 h 17.
         $this->assertEquals(new \DateTimeImmutable("2026-12-05 23:17"), $end);
-    }
-
-    // ? Une séance posée pendant une autre, dans la même salle, est trouvée.
-    public function testOverlapInSameRoomIsFound(): void
-    {
-        // ? La salle est occupée de 20 h à 22 h 47 ; on veut poser une séance à 20 h 30.
-        $firstScreening = $this->buildScreening("2026-12-05 20:00", $this->truffaut);
-        $secondScreening = $this->buildScreening("2026-12-05 20:30", $this->truffaut);
-
-        $result = $this->roomSchedule->findOverlappingScreening($secondScreening, [$firstScreening]);
-
-        // ? assertSame : on attend la séance qui gêne elle-même, celle de 20 h.
-        $this->assertSame($firstScreening, $result);
     }
 
     // ? Valeur limite : une séance peut commencer pile à la minute où la salle se libère.
