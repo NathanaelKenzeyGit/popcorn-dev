@@ -7,15 +7,16 @@ import AllMovies from "./pages/AllMovies";
 import Contact from "./pages/Contact";
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
-import Login from "./pages/account/Login";
-import Register from "./pages/account/Register";
-import ProtectedRoute from "./auth/ProtectedRoute";
 import AdminScreenings from "./pages/admin/AdminScreenings";
 import AdminMovies from "./pages/admin/AdminMovies";
 import About from "./pages/About";
 import LegalNotice from "./pages/legal/LegalNotice";
 import Privacy from "./pages/legal/Privacy";
 import NotFound from "./pages/NotFound";
+import MyWishes from "./pages/account/MyWishes";
+import Login from "./pages/account/Login";
+import Register from "./pages/account/Register";
+import ProtectedRoute from "./auth/ProtectedRoute";
 
 function App() {
     return (
@@ -34,6 +35,14 @@ function App() {
                     <Route path="a-propos" element={<About />} />
                     <Route path="mentions-legales" element={<LegalNotice />} />
                     <Route path="confidentialite" element={<Privacy />} />
+                    <Route
+                        path="mes-envies"
+                        element={
+                            <ProtectedRoute>
+                                <MyWishes />
+                            </ProtectedRoute>
+                        }
+                    />
                     <Route
                         path="gestion/seances"
                         element={
