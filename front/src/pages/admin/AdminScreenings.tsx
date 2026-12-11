@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { apiCall, ApiError } from "../api/client";
-import Alert from "../components/Alert";
-import type { Movie, Room, Screening } from "../types";
-import VersionBadge from "../components/VersionBadge";
-import { formatScreening } from "../dates";
-import Field from "../components/Field";
+import { apiCall, ApiError } from "../../api/client";
+import Alert from "../../components/ui/Alert";
+import type { Movie, Room, Screening } from "../../types";
+import VersionBadge from "../../components/movie/VersionBadge";
+import { formatScreening } from "../../dates";
+import Field from "../../components/ui/Field";
 import type { SubmitEvent } from "react";
-import ConfirmDialog from "../components/ConfirmDialog";
+import ScreeningTime from "../../components/movie/ScreeningTime";
 
 type ScreeningForm = {
     movieId: string;
@@ -24,7 +24,6 @@ function AdminScreenings() {
     // ? [] au départ : les listes déroulantes restent vides en attendant
     const [movies, setMovies] = useState<Movie[]>([]);
     const [rooms, setRooms] = useState<Room[]>([]);
-    const [loadError, setLoadError] = useState(false);
     // ? Augmenté après chaque écriture : relance le useEffect, qui relit les listes
     const [reloadCount, setReloadCount] = useState(0);
 
@@ -34,11 +33,8 @@ function AdminScreenings() {
     const [error, setError] = useState("");
     const [sending, setSending] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
-    const [screeningToDelete, setScreeningToDelete] = useState<Screening | null>(null);
     // ! useEffect : charge séances, films et salles, puis les recharge après chaque écriture (reloadCount)
     useEffect(() => {
-        let ignore = false;
-
         // ! loadPageData : demande les séances, les films et les salles au serveur
         async function loadPageData() {
             try {
@@ -46,28 +42,20 @@ function AdminScreenings() {
                 const receivedScreenings = await apiCall<Screening[]>("/api/screenings");
                 const receivedMovies = await apiCall<Movie[]>("/api/admin/movies");
                 const receivedRooms = await apiCall<Room[]>("/api/rooms");
-                // ? Trois instructions sous le même if : des accolades
-                if (!ignore) {
-                    setScreenings(receivedScreenings);
-                    setMovies(receivedMovies);
-                    setRooms(receivedRooms);
-                }
+                setScreenings(receivedScreenings);
+                setMovies(receivedMovies);
+                setRooms(receivedRooms);
             } catch {
-                if (!ignore) setLoadError(true);
+                // ? Liste vide et message au-dessus du formulaire
+                setScreenings([]);
+                setError("Les séances n'ont pas pu être chargées. Réessayez plus tard.");
             }
         }
 
         loadPageData();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
         // ? Tableau de dépendances : au premier affichage, puis à chaque changement de reloadCount
     }, [reloadCount]);
 
-    if (loadError) {
-        return <Alert type="error">Les séances n'ont pas pu être chargées. Réessayez plus tard.</Alert>;
-    }
     if (screenings === null) {
         return <p>Chargement…</p>;
     }
@@ -132,26 +120,28 @@ function AdminScreenings() {
         setErrors({});
         setError("");
     }
-    // ! confirmDelete : supprime la séance confirmée, puis recharge la liste
-    async function confirmDelete() {
-        if (screeningToDelete === null) {
+    // ! deleteScreening : demande confirmation au navigateur, supprime la séance, puis recharge la liste
+    async function deleteScreening(screening: Screening) {
+        // ? window.confirm bloque la page et renvoie true (OK) ou false (Annuler)
+        // ? Le formateur directement, pas ScreeningTime : window.confirm n'affiche que du texte, pas un composant
+        const when = formatScreening.format(new Date(screening.startsAt));
+        if (!window.confirm(`Supprimer la séance « ${screening.movie.title} », ${when} ?`)) {
             return;
         }
         try {
-            await apiCall(`/api/admin/screenings/${screeningToDelete.id}`, { method: "DELETE" });
-            if (editingId === screeningToDelete.id) {
+            await apiCall(`/api/admin/screenings/${screening.id}`, { method: "DELETE" });
+            if (editingId === screening.id) {
                 cancelEditing();
             }
         } catch {
             setError("La suppression a échoué. Réessayez plus tard.");
         } finally {
             setReloadCount(reloadCount + 1);
-            setScreeningToDelete(null);
         }
     }
 
     return (
-        <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
+        <section className="mx-auto flex container flex-col gap-6 px-6 py-12">
             <title>Gestion des séances · Popcorn</title>
             <h1 className="page-title">Gestion des séances</h1>
             <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
@@ -241,9 +231,7 @@ function AdminScreenings() {
                                     <td>{screening.movie.title}</td>
                                     <td>{screening.room.name}</td>
                                     <td>
-                                        <time dateTime={screening.startsAt}>
-                                            {formatScreening.format(new Date(screening.startsAt))}
-                                        </time>
+                                        <ScreeningTime startsAt={screening.startsAt} />
                                     </td>
                                     <td>
                                         <VersionBadge version={screening.version} />
@@ -251,15 +239,15 @@ function AdminScreenings() {
                                     <td className="flex gap-2">
                                         <button
                                             type="button"
-                                            className="btn btn-ghost btn-sm"
+                                            className="btn btn-ghost"
                                             onClick={() => startEditing(screening)}
                                         >
                                             Modifier
                                         </button>
                                         <button
                                             type="button"
-                                            className="btn btn-ghost btn-sm"
-                                            onClick={() => setScreeningToDelete(screening)}
+                                            className="btn btn-ghost"
+                                            onClick={() => deleteScreening(screening)}
                                         >
                                             Supprimer
                                         </button>
@@ -270,18 +258,6 @@ function AdminScreenings() {
                     </table>
                 </div>
             )}
-            <ConfirmDialog
-                open={screeningToDelete !== null}
-                title="Supprimer la séance ?"
-                onConfirm={confirmDelete}
-                onCancel={() => setScreeningToDelete(null)}
-            >
-                {screeningToDelete && (
-                    <>
-                        {screeningToDelete.movie.title}, {formatScreening.format(new Date(screeningToDelete.startsAt))}
-                    </>
-                )}
-            </ConfirmDialog>
         </section>
     );
 }

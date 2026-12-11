@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { apiCall } from "../api/client";
-import Alert from "../components/Alert";
-import StatsBanner from "../components/StatsBanner";
-import ServicesBanner from "../components/ServicesBanner";
-import MovieCard from "../components/MovieCard";
+import Alert from "../components/ui/Alert";
+import StatsBanner from "../components/ui/StatsBanner";
+import MovieCard from "../components/movie/MovieCard";
 import type { Movie, Room } from "../types";
-import PageHero from "../components/PageHero";
+import PageHero from "../components/layout/PageHero";
+import MovieGrid from "../components/movie/MovieGrid";
+import Section from "../components/layout/Section";
+import ServicesBanner from "../components/home/ServicesBanner";
+import { Link } from "react-router";
 
 // ! Home : la page d'accueil
 function Home() {
@@ -16,34 +19,28 @@ function Home() {
 
     // ! useEffect : au montage, charge les films et les salles
     useEffect(() => {
-        let ignore = false;
-
         // ! loadHome : demande les films puis les salles au serveur
         async function loadHome() {
             try {
                 const receivedMovies = await apiCall<Movie[]>("/api/movies");
                 const receivedRooms = await apiCall<Room[]>("/api/rooms");
-                if (ignore) return;
                 setMovies(receivedMovies);
                 setRooms(receivedRooms);
             } catch {
-                if (!ignore) setError(true);
+                setError(true);
             }
         }
 
         loadHome();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
     }, []);
 
     return (
         <>
             <title>Popcorn · Cinéma indépendant à Lyon</title>
+            <meta name="description" content="Le cinéma indépendant du quartier : trois salles, des films choisis." />
             <PageHero
                 title="Popcorn"
-                text="Le cinéma indépendant du quartier : deux salles, des films choisis."
+                text="Le cinéma indépendant du quartier : trois salles, des films choisis."
                 link="/programmation"
                 linkLabel="Voir la programmation"
                 video="/popcorn.webm"
@@ -51,7 +48,6 @@ function Home() {
                 accent
             />
             <HomeContent movies={movies} rooms={rooms} error={error} />
-            <ServicesBanner />
         </>
     );
 }
@@ -66,7 +62,7 @@ type HomeContentProps = {
 function HomeContent({ movies, rooms, error }: HomeContentProps) {
     if (error) {
         return (
-            <section className="mx-auto max-w-6xl px-6 py-12">
+            <section className="mx-auto container px-6 py-12">
                 <Alert type="error">L'accueil n'a pas pu être chargé. Réessayez plus tard.</Alert>
             </section>
         );
@@ -74,14 +70,14 @@ function HomeContent({ movies, rooms, error }: HomeContentProps) {
 
     if (movies === null) {
         return (
-            <section className="mx-auto max-w-6xl px-6 py-12">
+            <section className="mx-auto container px-6 py-12">
                 <p>Chargement…</p>
             </section>
         );
     }
 
     // ? reduce additionne les places de toutes les salles, en partant de 0
-    const seats = rooms.reduce((total, room) => total + room.capacity, 0);
+    const seats: number = rooms.reduce((total, room) => total + room.capacity, 0);
     const stats = [
         { label: "Salles", value: rooms.length },
         { label: "Places au total", value: seats },
@@ -90,18 +86,18 @@ function HomeContent({ movies, rooms, error }: HomeContentProps) {
 
     return (
         <>
-            <meta name="description" content="Le cinéma indépendant du quartier : deux salles, des films choisis." />
-
             <StatsBanner stats={stats} />
-
-            <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
-                <h2 className="section-title">À l'affiche</h2>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                    {movies.map((movie) => (
+            <Section title="À l'affiche">
+                <MovieGrid>
+                    {movies.slice(0, 3).map((movie) => (
                         <MovieCard key={movie.id} movie={movie} />
                     ))}
-                </div>
-            </section>
+                </MovieGrid>
+                <Link to="/films" className="link">
+                    Voir tous les films
+                </Link>
+            </Section>
+            <ServicesBanner />
         </>
     );
 }

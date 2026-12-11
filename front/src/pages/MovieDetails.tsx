@@ -1,28 +1,28 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { apiCall, ApiError } from "../api/client";
-import Alert from "../components/Alert";
-import VersionBadge from "../components/VersionBadge";
-import { formatScreening, formatYear } from "../dates";
+import Alert from "../components/ui/Alert";
+import VersionBadge from "../components/movie/VersionBadge";
+import { formatYear } from "../dates";
 import type { Movie, Screening } from "../types";
-import WishButton from "../components/WishButton";
+import WishButton from "../components/movie/WishButton";
+import Badge from "../components/ui/Badge";
+import ScreeningTime from "../components/movie/ScreeningTime";
+import MoviePoster from "../components/movie/MoviePoster";
 
 // ! MovieDetails : la page d'un film ; lit l'id dans l'adresse et le passe à MovieInfo
 function MovieDetails() {
-    // ? L'identifiant du film se lit dans l'adresse : /films/2
     const params = useParams();
     const id = params.id ?? "";
 
     return (
-        // ? La section ne limite plus la largeur : le bandeau doit pouvoir prendre tout l'écran
         <section>
-            {/* ? key : un autre film, une fiche neuve, avec un état remis à zéro */}
             <MovieInfo key={id} id={id} />
         </section>
     );
 }
 
-const container = "mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12";
+const container = "mx-auto flex container flex-col gap-6 px-6 py-12";
 
 // ! MovieInfo : la fiche du film (bandeau, synopsis, séances, cœur des envies)
 function MovieInfo({ id }: { id: string }) {
@@ -42,7 +42,9 @@ function MovieInfo({ id }: { id: string }) {
                 const receivedMovie = await apiCall<Movie>(`/api/movies/${id}`);
                 // ? Les séances des 7 prochains jours, tous films confondus
                 const weekScreenings = await apiCall<Screening[]>("/api/screenings");
+
                 if (ignore) return;
+
                 setMovie(receivedMovie);
                 // ? On garde seulement les séances de ce film
                 setMovieScreenings(weekScreenings.filter((screening) => screening.movie.id === receivedMovie.id));
@@ -104,14 +106,10 @@ function MovieInfo({ id }: { id: string }) {
                     />
                 )}
                 {/* ? relative : le contenu passe au-dessus de l'image floue */}
-                <div className="relative mx-auto flex max-w-6xl flex-col gap-8 px-6 py-12 md:flex-row md:items-end">
-                    {movie.poster && (
-                        <img
-                            src={movie.poster}
-                            alt={`Affiche de ${movie.title}`}
-                            className="rounded-box aspect-2/3 w-2/3 object-cover md:w-64"
-                        />
-                    )}
+                <div className="relative mx-auto flex container flex-col gap-8 px-6 py-12 md:flex-row md:items-end">
+                    <div className="w-2/3 md:w-64 rounded-box overflow-hidden shrink-0">
+                        <MoviePoster src={movie.poster} alt={`Affiche de ${movie.title}`} />
+                    </div>
                     <div className="flex flex-col gap-4">
                         <h1 className="page-title">{movie.title}</h1>
                         <p className="text-base-content/70">
@@ -121,8 +119,8 @@ function MovieInfo({ id }: { id: string }) {
                         </p>
                         <ul className="flex flex-wrap gap-2" aria-label="Genres">
                             {movie.genres.map((genre) => (
-                                <li key={genre} className="badge badge-secondary">
-                                    {genre}
+                                <li key={genre}>
+                                    <Badge variant="secondary">{genre}</Badge>
                                 </li>
                             ))}
                         </ul>
@@ -132,7 +130,7 @@ function MovieInfo({ id }: { id: string }) {
             </div>
 
             {/* ? Sous le bandeau : synopsis et séances, en deux colonnes à partir de md */}
-            <div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-2">
+            <div className="mx-auto grid container gap-10 px-6 py-12 md:grid-cols-2">
                 <div className="flex flex-col gap-4">
                     <h2 className="section-title">Synopsis</h2>
                     <p className="max-w-prose">{movie.synopsis}</p>
@@ -146,10 +144,7 @@ function MovieInfo({ id }: { id: string }) {
                             {movieScreenings.map((screening) => (
                                 <li key={screening.id} className="list-row items-center">
                                     <p className="list-col-grow">
-                                        <time dateTime={screening.startsAt}>
-                                            {formatScreening.format(new Date(screening.startsAt))}
-                                        </time>
-                                        , salle {screening.room.name}
+                                        <ScreeningTime startsAt={screening.startsAt} />, salle {screening.room.name}
                                     </p>
                                     <VersionBadge version={screening.version} />
                                 </li>

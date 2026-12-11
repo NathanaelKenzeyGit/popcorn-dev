@@ -13,7 +13,7 @@ type PageHeroProps = {
 function PageHero({ title, text, link, linkLabel, video, image, accent = false }: PageHeroProps) {
     return (
         <div className={accent ? "bg-accent" : "bg-base-200"}>
-            <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 px-6 py-12 md:flex-row md:justify-between">
+            <div className="mx-auto flex container flex-col items-center gap-8 px-6 py-12 md:flex-row md:justify-between">
                 <div className="flex flex-col items-start gap-4">
                     <h1 className="page-title whitespace-pre-line">{title}</h1>
                     <p className="text-xl">{text}</p>

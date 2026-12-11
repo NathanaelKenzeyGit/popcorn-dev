@@ -46,7 +46,7 @@ class Movie
     /**
      * @var Collection<int, Genre>
      */
-    #[ORM\ManyToMany(targetEntity: Genre::class, inversedBy: 'movies')]
+    #[ORM\ManyToMany(targetEntity: Genre::class)]
     private Collection $genres;
 
     /**
@@ -155,42 +155,12 @@ class Movie
 
         return $this;
     }
-
-    public function removeGenre(Genre $genre): static
-    {
-        $this->genres->removeElement($genre);
-
-        return $this;
-    }
-
     /**
      * @return Collection<int, Screening>
      */
     public function getScreenings(): Collection
     {
         return $this->screenings;
-    }
-
-    public function addScreening(Screening $screening): static
-    {
-        if (!$this->screenings->contains($screening)) {
-            $this->screenings->add($screening);
-            $screening->setMovie($this);
-        }
-
-        return $this;
-    }
-
-    public function removeScreening(Screening $screening): static
-    {
-        if ($this->screenings->removeElement($screening)) {
-            // set the owning side to null (unless already changed)
-            if ($screening->getMovie() === $this) {
-                $screening->setMovie(null);
-            }
-        }
-
-        return $this;
     }
     // ! toArray : le film en tableau pour le JSON, avec la liste de ses genres
     public function toArray(): array

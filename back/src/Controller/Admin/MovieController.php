@@ -48,7 +48,6 @@ class MovieController extends ApiController
     }
 
     // ! updateMovie : PUT /api/admin/movies/{id}, enregistre la fiche modifiée du film
-    // ? PUT /api/admin/movies/{id} : le gérant corrige la fiche d'un film
     #[Route("/{id}", requirements: ["id" => "\d+"], methods: ["PUT"])]
     public function updateMovie(int $id, Request $request): JsonResponse
     {
@@ -78,7 +77,6 @@ class MovieController extends ApiController
     }
 
     // ! deleteMovie : DELETE /api/admin/movies/{id}, supprime le film (409 s'il a encore des séances)
-    // ? DELETE /api/admin/movies/{id} : le gérant retire un film du catalogue
     #[Route("/{id}", requirements: ["id" => "\d+"], methods: ["DELETE"])]
     public function deleteMovie(int $id): Response
     {
@@ -126,14 +124,23 @@ class MovieController extends ApiController
 
         // ? On valide la valeur $file avec une liste de contraintes (pas d'attributs ici : ce n'est pas une entité)
         $violations = $this->validator->validate($file, [
-            // ? File laisse passer null : NotNull refuse l'envoi sans image
             new Assert\NotNull(message: "Veuillez choisir une image."),
-            // ? Taille et type réel, lu dans le contenu du fichier et pas dans son nom
-            new Assert\File(
+            new Assert\Image(
+                // ? Poids et type réel
                 maxSize: "2M",
-                mimeTypes: ["image/jpeg", "image/png", "image/webp"],
                 maxSizeMessage: "Veuillez choisir une image de 2 Mo maximum.",
+                mimeTypes: ["image/jpeg", "image/png", "image/webp"],
                 mimeTypesMessage: "Veuillez choisir une image JPEG, PNG ou WebP.",
+                // ? Largeur en pixels :
+                minWidth: 600,
+                minWidthMessage: "Veuillez choisir une affiche d'au moins {{ min_width }} px de large.",
+                maxWidth: 2000,
+                maxWidthMessage: "Veuillez choisir une affiche de {{ max_width }} px de large maximum.",
+                // ? Ratio = largeur / hauteur : 0,667 pour le format 2:3, 0,75 pour l'affiche française (120 × 160 cm)
+                minRatio: 0.6,
+                minRatioMessage: "Veuillez choisir une affiche moins étroite, au format 2:3.",
+                maxRatio: 0.75,
+                maxRatioMessage: "Veuillez choisir une affiche en portrait, au format 2:3.",
             ),
         ]);
 
@@ -152,7 +159,6 @@ class MovieController extends ApiController
         // ? Sort le fichier du dossier temporaire de PHP (effacé en fin de requête) pour le ranger
         $file->move($folder, $fileName);
 
-        // ? On garde en base le nom seul ; pas de persist : le film vient de find(), Doctrine le suit déjà
         $movie->setPoster($fileName);
         $this->entityManager->flush();
 
@@ -161,7 +167,7 @@ class MovieController extends ApiController
     }
 
     // ! fillMovieFromData : recopie les champs du JSON reçu dans le film
-    // ? Recopie le JSON reçu dans le film ; une valeur absente ou illisible est refusée ensuite par les #[Assert] de Movie
+    // ? Une valeur absente ou illisible est refusée ensuite par les #[Assert] de Movie
     private function fillMovieFromData(Movie $movie, InputBag $payload): void
     {
         $movie->setTitle($payload->getString("title"));

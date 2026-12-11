@@ -1,6 +1,7 @@
 import { Link, NavLink } from "react-router";
-import { useAuth } from "../auth/useAuth";
-import { apiCall } from "../api/client";
+import { useAuth } from "../../auth/useAuth";
+import { apiCall } from "../../api/client";
+import Badge from "../ui/Badge";
 
 const links = [
     { path: "/programmation", label: "Programmation" },
@@ -53,7 +54,8 @@ function Navbar() {
         <header className="navbar bg-base-100 shadow-sm">
             {/* ? À gauche : le menu burger (petit écran seulement) et le logo */}
             <div className="navbar-start">
-                <div className="dropdown xl:hidden">
+                {/* ? Une <nav> aussi sur petit écran : une seule des deux est visible, elles portent le même nom */}
+                <nav className="dropdown xl:hidden" aria-label="Navigation principale">
                     <div tabIndex={0} role="button" className="btn btn-accent" aria-label="Ouvrir le menu">
                         Menu
                     </div>
@@ -63,7 +65,7 @@ function Navbar() {
                     >
                         <NavLinks isManager={isManager} />
                     </ul>
-                </div>
+                </nav>
                 <Link to="/" className="btn btn-ghost text-xl">
                     Popcorn
                 </Link>
@@ -81,13 +83,13 @@ function Navbar() {
                 {!loading &&
                     (user ? (
                         <>
-                            <span className="badge badge-primary badge-outline">{user.nickname}</span>
-                            <button type="button" className="btn btn-ghost btn-sm" onClick={logoutUser}>
+                            <Badge variant="primary-outline">{user.nickname}</Badge>
+                            <button type="button" className="btn btn-ghost" onClick={logoutUser}>
                                 Se déconnecter
                             </button>
                         </>
                     ) : (
-                        <Link to="/connexion" className="btn btn-primary btn-sm">
+                        <Link to="/connexion" className="btn btn-primary">
                             Connexion
                         </Link>
                     ))}

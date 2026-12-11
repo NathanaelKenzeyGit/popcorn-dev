@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { apiCall } from "../api/client";
-import Alert from "../components/Alert";
-import VersionBadge from "../components/VersionBadge";
-import { formatScreening } from "../dates";
+import Alert from "../components/ui/Alert";
+import VersionBadge from "../components/movie/VersionBadge";
+import ScreeningTime from "../components/movie/ScreeningTime";
 import type { Screening } from "../types";
 
 // ! Schedule : la page « Programmation », les séances de la semaine
 function Schedule() {
     return (
-        <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
+        <section className="mx-auto flex container flex-col gap-6 px-6 py-12">
             <title>Programmation · Popcorn</title>
             <meta name="description" content="Les séances de la semaine au Popcorn, cinéma indépendant à Lyon." />
             <h1 className="page-title">Programmation</h1>
@@ -26,23 +26,17 @@ function ScreeningList() {
 
     // ! useEffect : charge les séances à l'arrivée
     useEffect(() => {
-        let ignore = false;
-
         // ! loadScreenings : demande les séances au serveur
         async function loadScreenings() {
             try {
                 const received = await apiCall<Screening[]>("/api/screenings");
-                if (!ignore) setScreenings(received);
+                setScreenings(received);
             } catch {
-                if (!ignore) setError(true);
+                setError(true);
             }
         }
 
         loadScreenings();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
     }, []);
 
     if (error) {
@@ -63,10 +57,7 @@ function ScreeningList() {
                             {screening.movie.title}
                         </Link>
                         <p className="text-base-content/70">
-                            <time dateTime={screening.startsAt}>
-                                {formatScreening.format(new Date(screening.startsAt))}
-                            </time>
-                            , salle {screening.room.name}
+                            <ScreeningTime startsAt={screening.startsAt} />, salle {screening.room.name}
                         </p>
                     </div>
                     <VersionBadge version={screening.version} />

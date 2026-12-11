@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { Link, useNavigate } from "react-router";
-import { apiCall, ApiError } from "../api/client";
-import Alert from "../components/Alert";
-import Field from "../components/Field";
-import type { Registration, RegistrationErrors } from "../types";
-import { useAuth } from "../auth/useAuth";
+import { apiCall, ApiError } from "../../api/client";
+import Alert from "../../components/ui/Alert";
+import Field from "../../components/ui/Field";
+import type { Registration, RegistrationErrors } from "../../types";
+import { useAuth } from "../../auth/useAuth";
 
 const emptyRegistration: Registration = { email: "", nickname: "", password: "" };
 

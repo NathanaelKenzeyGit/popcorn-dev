@@ -21,7 +21,6 @@ use Symfony\Component\HttpFoundation\Response;
 #[IsGranted("ROLE_MANAGER")]
 class ScreeningController extends ApiController
 {
-    // ! __construct : reçoit de Symfony les outils du contrôleur (injection de dépendances)
     public function __construct(
         private ScreeningRepository $screeningRepository,
         private MovieRepository $movieRepository,
@@ -32,7 +31,6 @@ class ScreeningController extends ApiController
     ) {}
 
     // ! createScreening : POST /api/admin/screenings, programme une séance (422 si invalide ou si la salle est prise)
-    // ? POST /api/admin/screenings : le gérant programme une séance
     #[Route("", methods: ["POST"])]
     public function createScreening(Request $request): JsonResponse
     {
@@ -60,7 +58,6 @@ class ScreeningController extends ApiController
     }
 
     // ! deleteScreening : DELETE /api/admin/screenings/{id}, retire la séance du programme
-    // ? DELETE /api/admin/screenings/{id} : le gérant retire une séance du programme
     #[Route("/{id}", requirements: ["id" => "\d+"], methods: ["DELETE"])]
     public function deleteScreening(int $id): Response
     {
@@ -79,7 +76,6 @@ class ScreeningController extends ApiController
     }
 
     // ! updateScreening : PUT /api/admin/screenings/{id}, enregistre la séance modifiée
-    // ? PUT /api/admin/screenings/{id} : le gérant corrige une séance (heure, salle, film, version)
     #[Route("/{id}", requirements: ["id" => "\d+"], methods: ["PUT"])]
     public function updateScreening(int $id, Request $request): JsonResponse
     {
@@ -114,9 +110,7 @@ class ScreeningController extends ApiController
     }
 
     // ! fillScreeningFromData : recopie les champs du JSON reçu dans la séance
-    // ? Recopie le JSON reçu dans la séance
     // ? Une valeur absente ou illisible devient null : ce sont les #[Assert] de Screening qui la refusent (422)
-
     private function fillScreeningFromData(Screening $screening, InputBag $payload): void
     {
         // ? JSON n'a pas de type date : elle arrive en texte, "2026-12-05T20:30"
@@ -136,8 +130,8 @@ class ScreeningController extends ApiController
         $screening->setMovie($this->movieRepository->find($payload->getInt("movieId")));
         $screening->setRoom($this->roomRepository->find($payload->getInt("roomId")));
     }
+
     // ! rejectIfScreeningOverlaps : vérifie que la salle est libre (null si oui, sinon 422 avec la séance qui bloque)
-    // ? La salle doit être libre : rend null si oui, sinon la réponse 422 avec la séance qui bloque
     // ? Appelée après la validation : la salle et la date existent forcément ici
     private function rejectIfScreeningOverlaps(Screening $screening): ?JsonResponse
     {

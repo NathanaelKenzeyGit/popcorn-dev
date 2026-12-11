@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
-import type { Movie } from "../types";
-import Alert from "../components/Alert";
-import { apiCall, ApiError } from "../api/client";
+import type { Movie } from "../../types";
+import Alert from "../../components/ui/Alert";
+import { apiCall, ApiError } from "../../api/client";
 import type { SubmitEvent } from "react";
-import Field from "../components/Field";
-import ConfirmDialog from "../components/ConfirmDialog";
+import Field from "../../components/ui/Field";
+import Badge from "../../components/ui/Badge";
 
 type MovieForm = {
     title: string;
@@ -26,35 +26,25 @@ function AdminMovies() {
 
     const [movies, setMovies] = useState<Movie[] | null>(null);
 
-    const [loadError, setLoadError] = useState(false);
-
     const [reloadCount, setReloadCount] = useState(0);
-
-    const [movieToDelete, setMovieToDelete] = useState<Movie | null>(null);
 
     const [posterFile, setPosterFile] = useState<File | null>(null);
 
     // ! useEffect : charge la liste des films, puis la recharge après chaque écriture (reloadCount)
     useEffect(() => {
-        let ignore = false;
-
         // ! loadPageData : demande tous les films au serveur
         async function loadPageData() {
             try {
                 const receivedMovies = await apiCall<Movie[]>("/api/admin/movies");
-                if (!ignore) {
-                    setMovies(receivedMovies);
-                }
+                setMovies(receivedMovies);
             } catch {
-                if (!ignore) setLoadError(true);
+                // ? Liste vide et message au-dessus du formulaire
+                setMovies([]);
+                setError("Les films n'ont pas pu être chargés. Réessayez plus tard.");
             }
         }
 
         loadPageData();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
         // ? Tableau de dépendances : au premier affichage, puis à chaque changement de reloadCount
     }, [reloadCount]);
 
@@ -123,33 +113,30 @@ function AdminMovies() {
         setPosterFile(null);
     }
 
-    if (loadError) {
-        return <Alert type="error">Les films n'ont pas pu être chargés. Réessayez plus tard.</Alert>;
-    }
     if (movies === null) {
         return <p>Chargement…</p>;
     }
 
-    // ! confirmDelete : supprime le film confirmé ; refus 409 s'il a encore des séances
-    async function confirmDelete() {
-        if (movieToDelete === null) {
+    // ! deleteMovie : demande confirmation au navigateur, puis supprime le film ; refus 409 s'il a encore des séances
+    async function deleteMovie(movie: Movie) {
+        // ? window.confirm bloque la page et renvoie true (OK) ou false (Annuler)
+        if (!window.confirm(`Supprimer le film « ${movie.title} » ?`)) {
             return;
         }
         setError("");
         try {
-            await apiCall(`/api/admin/movies/${movieToDelete.id}`, { method: "DELETE" });
-            if (editingId === movieToDelete.id) {
+            await apiCall(`/api/admin/movies/${movie.id}`, { method: "DELETE" });
+            if (editingId === movie.id) {
                 cancelEditing();
             }
         } catch (caught) {
             if (caught instanceof ApiError && caught.status === 409) {
                 setError(caught.message);
             } else {
-                setError("La suppresion du film a échoué. Veuillez réessayer plus tard.");
+                setError("La suppression du film a échoué. Veuillez réessayer plus tard.");
             }
         } finally {
             setReloadCount(reloadCount + 1);
-            setMovieToDelete(null);
         }
     }
     // ! uploadPoster : envoie l'affiche du film en cours de modification (FormData)
@@ -180,7 +167,7 @@ function AdminMovies() {
     }
 
     return (
-        <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
+        <section className="mx-auto flex container flex-col gap-6 px-6 py-12">
             <title>Gestion des films · Popcorn</title>
             <h1 className="page-title">Gestion des films</h1>
             <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
@@ -249,7 +236,7 @@ function AdminMovies() {
                         </Field>
                         <button
                             type="button"
-                            className="btn btn-secondary btn-sm"
+                            className="btn btn-secondary"
                             onClick={uploadPoster}
                             disabled={sending || posterFile === null}
                         >
@@ -290,7 +277,7 @@ function AdminMovies() {
                                     {movie.poster ? (
                                         <img src={movie.poster} alt="" className="w-12 rounded" />
                                     ) : (
-                                        <span className="badge badge-dash">Pas d'affiche</span>
+                                        <Badge variant="dash">Pas d'affiche</Badge>
                                     )}
                                 </td>
 
@@ -299,19 +286,10 @@ function AdminMovies() {
                                 <td>{movie.duration} min</td>
                                 <td>{movie.releaseDate}</td>
                                 <td className="flex gap-2">
-                                    {/* ? Fonction fléchée : startEditing attend le clic au lieu de s'exécuter à l'affichage */}
-                                    <button
-                                        type="button"
-                                        className="btn btn-ghost btn-sm"
-                                        onClick={() => startEditing(movie)}
-                                    >
+                                    <button type="button" className="btn btn-ghost" onClick={() => startEditing(movie)}>
                                         Modifier
                                     </button>
-                                    <button
-                                        type="button"
-                                        className="btn btn-error btn-sm"
-                                        onClick={() => setMovieToDelete(movie)}
-                                    >
+                                    <button type="button" className="btn btn-error" onClick={() => deleteMovie(movie)}>
                                         Supprimer
                                     </button>
                                 </td>
@@ -320,14 +298,6 @@ function AdminMovies() {
                     </tbody>
                 </table>
             </div>
-            <ConfirmDialog
-                open={movieToDelete !== null}
-                title="Supprimer le film ?"
-                onConfirm={confirmDelete}
-                onCancel={() => setMovieToDelete(null)}
-            >
-                {movieToDelete && movieToDelete.title}
-            </ConfirmDialog>
         </section>
     );
 }

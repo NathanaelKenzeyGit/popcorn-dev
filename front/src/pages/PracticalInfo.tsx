@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { apiCall } from "../api/client";
-import Alert from "../components/Alert";
+import Alert from "../components/ui/Alert";
 import type { Rate, Room } from "../types";
 
 const formatPrice = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
@@ -23,31 +23,23 @@ function PracticalInfo() {
 
     // ! useEffect : au montage, charge les tarifs et les salles
     useEffect(() => {
-        let ignore = false;
-
         // ! loadInfo : demande les tarifs puis les salles au serveur
         async function loadInfo() {
             try {
                 const receivedRates = await apiCall<Rate[]>("/api/rates");
                 const receivedRooms = await apiCall<Room[]>("/api/rooms");
-                if (ignore) return;
                 setRates(receivedRates);
                 setRooms(receivedRooms);
             } catch {
-                if (!ignore) setError(true);
+                setError(true);
             }
         }
 
         loadInfo();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
     }, []);
 
     return (
         <div className="mx-auto flex max-w-2xl flex-col gap-12 px-6 py-12">
-            
             <title>Infos pratiques · Popcorn</title>
             <meta name="description" content="Adresse, accès et tarifs du Popcorn, 12 rue des Lanternes à Lyon." />
             <h1 className="page-title">Infos pratiques</h1>
@@ -105,7 +97,7 @@ function PracticalInfo() {
             <section id="accessibilite" className="flex flex-col gap-4">
                 <h2 className="section-title">Accessibilité</h2>
                 <p className="max-w-prose">
-                    L'entrée et les deux salles sont de plain-pied, avec des emplacements pour fauteuils roulants dans
+                    L'entrée et les trois salles sont de plain-pied, avec des emplacements pour fauteuils roulants dans
                     chaque salle. La salle Truffaut est équipée d'une boucle magnétique, et les toilettes sont adaptées.
                 </p>
                 <p className="max-w-prose">

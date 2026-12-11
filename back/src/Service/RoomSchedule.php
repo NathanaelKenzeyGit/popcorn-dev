@@ -12,7 +12,6 @@ class RoomSchedule
     public const BUFFER_MINUTES = 15;
 
     // ! computeScreeningEnd : l'heure où la salle se libère (début + durée du film + battement)
-    // ? Fin d'occupation de la salle : début de la séance + durée du film + battement.
     public function computeScreeningEnd(Screening $screening): \DateTimeImmutable
     {
         // ? La séance → son film → sa durée en minutes, plus les 15 minutes de battement.
@@ -24,8 +23,6 @@ class RoomSchedule
 
     // ! findOverlappingScreening : la première séance qui occupe déjà la salle, ou null si elle est libre
     /**
-     * ? Renvoie la première séance qui occupe déjà la salle, ou null si la place est libre.
-     *
      * @param Screening[] $otherScreenings les séances déjà programmées autour de cette date
      */
     public function findOverlappingScreening(Screening $screening, array $otherScreenings): ?Screening
@@ -55,7 +52,6 @@ class RoomSchedule
     }
 
     // ! buildOverlapMessage : le message de refus qui nomme la séance qui bloque la salle
-    // ? Le message de refus, qui dit au gérant quelle séance occupe déjà la salle.
     public function buildOverlapMessage(Screening $blocking): string
     {
         $roomName = $blocking->getRoom()->getName();

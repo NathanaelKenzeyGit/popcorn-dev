@@ -1,10 +1,10 @@
-import PageHero from "../components/PageHero";
-import ImageText from "../components/ImageText";
-import StatsBanner from "../components/StatsBanner";
+import PageHero from "../components/layout/PageHero";
+import ImageText from "../components/layout/ImageText";
+import StatsBanner from "../components/ui/StatsBanner";
 import { useEffect, useState } from "react";
 import { apiCall } from "../api/client";
 import type { Room } from "../types";
-import Alert from "../components/Alert";
+import Alert from "../components/ui/Alert";
 
 // ! About : la page « À propos » (histoire du cinéma, ses salles lues dans l'API)
 function About() {
@@ -13,24 +13,17 @@ function About() {
 
     // ! useEffect : au montage, charge les salles
     useEffect(() => {
-        let ignore = false;
-
         // ! loadAbout : demande les salles au serveur
         async function loadAbout() {
             try {
                 const receivedRooms = await apiCall<Room[]>("/api/rooms");
-                if (ignore) return;
                 setRooms(receivedRooms);
             } catch {
-                if (!ignore) setError(true);
+                setError(true);
             }
         }
 
         loadAbout();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
     }, []);
     // ? reduce additionne les places de toutes les salles, en partant de 0
     const seats = rooms.reduce((total, room) => total + room.capacity, 0);
@@ -54,12 +47,12 @@ function About() {
             <title>À propos · Popcorn</title>
             <meta
                 name="description"
-                content="Deux salles, un comptoir et des films choisis un par un. Voici qui nous sommes et ce qui se prépare."
+                content="Trois salles, un comptoir et des films choisis un par un. Voici qui nous sommes et ce qui se prépare."
             />
 
             <PageHero
                 title={"Le Popcorn, \ncinéma indépendant à Lyon."}
-                text="Deux salles, un comptoir et des films choisis un par un. Voici qui nous sommes et ce qui se prépare."
+                text="Trois salles, un comptoir et des films choisis un par un. Voici qui nous sommes et ce qui se prépare."
                 link="/programmation"
                 linkLabel="Voir la programmation"
                 video="/projecteur.webm"

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { apiCall } from "../api/client";
-import Alert from "../components/Alert";
-import MovieCard from "../components/MovieCard";
+import Alert from "../components/ui/Alert";
+import MovieCard from "../components/movie/MovieCard";
+import MovieGrid from "../components/movie/MovieGrid";
 import type { Movie } from "../types";
 
 // ! AllMovies : la page « Tous les films »
@@ -12,43 +13,37 @@ function AllMovies() {
 
     // ! useEffect : au montage, charge tous les films à l'affiche
     useEffect(() => {
-        let ignore = false;
-
         // ! loadMovies : demande les films au serveur
         async function loadMovies() {
             try {
                 // ? Déjà triés par titre : c'est la requête SQL qui trie
                 const receivedMovies = await apiCall<Movie[]>("/api/movies");
-                if (!ignore) setMovies(receivedMovies);
+                setMovies(receivedMovies);
             } catch {
-                if (!ignore) setError(true);
+                setError(true);
             }
         }
 
         loadMovies();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
     }, []);
 
     return (
-        <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
+        <section className="mx-auto flex container flex-col gap-6 px-6 py-12">
             <title>À l'affiche · Popcorn</title>
             <meta name="description" content="Tous les films à l'affiche au Popcorn, cinéma indépendant à Lyon." />
             <h1 className="page-title">À l'affiche</h1>
-            <MovieGrid movies={movies} error={error} />
+            <AllMoviesContent movies={movies} error={error} />
         </section>
     );
 }
 
-type MovieGridProps = {
+type AllMoviesContentProps = {
     movies: Movie[] | null;
     error: boolean;
 };
 
-// ! MovieGrid : affiche l'erreur, le chargement, « aucun film » ou la grille de cartes
-function MovieGrid({ movies, error }: MovieGridProps) {
+// ! AllMoviesContent : affiche l'erreur, le chargement, « aucun film » ou la grille
+function AllMoviesContent({ movies, error }: AllMoviesContentProps) {
     if (error) {
         return <Alert type="error">Les films n'ont pas pu être chargés. Réessayez plus tard.</Alert>;
     }
@@ -62,11 +57,11 @@ function MovieGrid({ movies, error }: MovieGridProps) {
     }
 
     return (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <MovieGrid>
             {movies.map((movie) => (
-                <MovieCard key={movie.id} movie={movie} />
+                <MovieCard key={movie.id} movie={movie} headingLevel={2} />
             ))}
-        </div>
+        </MovieGrid>
     );
 }
 
