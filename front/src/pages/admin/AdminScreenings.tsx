@@ -141,7 +141,7 @@ function AdminScreenings() {
     }
 
     return (
-        <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
+        <section className="mx-auto flex container flex-col gap-6 px-6 py-12">
             <title>Gestion des séances · Popcorn</title>
             <h1 className="page-title">Gestion des séances</h1>
             <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>

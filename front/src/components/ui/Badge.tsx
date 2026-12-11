@@ -18,10 +18,8 @@ const badgeClass = {
     dash: "badge-dash",
 };
 
-// ! Badge : une étiquette daisyUI, dont l'apparence se choisit par sa variante
 function Badge({ variant, title, children }: BadgeProps) {
     return (
-        // ? La classe de base badge, commune à tous, puis celles de la variante
         <span className={`badge ${badgeClass[variant]}`} title={title}>
             {children}
         </span>

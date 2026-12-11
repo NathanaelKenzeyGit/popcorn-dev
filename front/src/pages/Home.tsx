@@ -62,7 +62,7 @@ type HomeContentProps = {
 function HomeContent({ movies, rooms, error }: HomeContentProps) {
     if (error) {
         return (
-            <section className="mx-auto max-w-6xl px-6 py-12">
+            <section className="mx-auto container px-6 py-12">
                 <Alert type="error">L'accueil n'a pas pu être chargé. Réessayez plus tard.</Alert>
             </section>
         );
@@ -70,7 +70,7 @@ function HomeContent({ movies, rooms, error }: HomeContentProps) {
 
     if (movies === null) {
         return (
-            <section className="mx-auto max-w-6xl px-6 py-12">
+            <section className="mx-auto container px-6 py-12">
                 <p>Chargement…</p>
             </section>
         );

@@ -14,6 +14,7 @@ export type Auth = {
 export const AuthContext = createContext<Auth | null>(null);
 
 // ! useAuth : le hook que les composants utilisent pour savoir qui est connecté : const { user } = useAuth();
+
 export function useAuth(): Auth {
     // ? Lit ce que le Provider diffuse sur le canal
     const auth = useContext(AuthContext);

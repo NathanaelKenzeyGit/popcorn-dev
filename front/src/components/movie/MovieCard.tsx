@@ -12,7 +12,6 @@ type MovieCardProps = {
 
 // ! MovieCard : la carte d'un film dans une liste (affiche ou visuel de remplacement, titre, réalisateur, durée, genres, lien vers sa fiche)
 function MovieCard({ movie, headingLevel = 3 }: MovieCardProps) {
-    // ? Une variable qui commence par une majuscule s'utilise comme une balise en JSX
     const Heading = headingLevel === 2 ? "h2" : "h3";
 
     return (

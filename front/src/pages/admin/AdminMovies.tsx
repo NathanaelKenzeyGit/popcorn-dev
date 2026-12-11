@@ -167,7 +167,7 @@ function AdminMovies() {
     }
 
     return (
-        <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12">
+        <section className="mx-auto flex container flex-col gap-6 px-6 py-12">
             <title>Gestion des films · Popcorn</title>
             <h1 className="page-title">Gestion des films</h1>
             <form className="flex flex-col gap-4" noValidate onSubmit={handleSubmit}>
@@ -286,7 +286,6 @@ function AdminMovies() {
                                 <td>{movie.duration} min</td>
                                 <td>{movie.releaseDate}</td>
                                 <td className="flex gap-2">
-                                    {/* ? Fonction fléchée : startEditing attend le clic au lieu de s'exécuter à l'affichage */}
                                     <button type="button" className="btn btn-ghost" onClick={() => startEditing(movie)}>
                                         Modifier
                                     </button>
