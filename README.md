@@ -104,6 +104,10 @@ composer install
 
 Si `/api/movies` répond 500, vérifier `DATABASE_URL` et le nom exact du fichier : `.env.local`, sans point final.
 
+À chaque mise à jour du back, après l'envoi, supprimer le dossier `var/cache/prod/` du serveur avec FileZilla.
+En production, Symfony ne relit pas les routes ni la configuration : il garde celles de son cache, et une nouvelle
+route répondrait 404. Le cache se recrée tout seul à la première requête.
+
 ## Crédits
 
 Photos : Unsplash (Anne Nicole, wong zihoo, Declan Sun). Vidéos 3D créées pour le projet.
