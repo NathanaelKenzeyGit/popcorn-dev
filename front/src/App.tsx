@@ -1,21 +1,23 @@
 import { Route, Routes } from "react-router";
+import ProtectedRoute from "./auth/ProtectedRoute";
 import Home from "./pages/Home";
-import MovieDetails from "./pages/MovieDetails";
-import PracticalInfo from "./pages/PracticalInfo";
-import Schedule from "./pages/Schedule";
-import AllMovies from "./pages/AllMovies";
-import Contact from "./pages/Contact";
+import MovieDetails from "./pages/movie/MovieDetails";
+import PracticalInfo from "./pages/cinema/PracticalInfo";
+import Schedule from "./pages/movie/Schedule";
+import AllMovies from "./pages/movie/AllMovies";
+import Contact from "./pages/cinema/Contact";
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
-import Login from "./pages/account/Login";
-import Register from "./pages/account/Register";
-import ProtectedRoute from "./auth/ProtectedRoute";
 import AdminScreenings from "./pages/admin/AdminScreenings";
 import AdminMovies from "./pages/admin/AdminMovies";
-import About from "./pages/About";
+import About from "./pages/cinema/About";
 import LegalNotice from "./pages/legal/LegalNotice";
 import Privacy from "./pages/legal/Privacy";
 import NotFound from "./pages/NotFound";
+import MyWishes from "./pages/account/MyWishes";
+import Login from "./pages/account/Login";
+import Register from "./pages/account/Register";
+import MyProfile from "./pages/account/MyProfile";
 
 function App() {
     return (
@@ -35,6 +37,14 @@ function App() {
                     <Route path="mentions-legales" element={<LegalNotice />} />
                     <Route path="confidentialite" element={<Privacy />} />
                     <Route
+                        path="mes-envies"
+                        element={
+                            <ProtectedRoute>
+                                <MyWishes />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
                         path="gestion/seances"
                         element={
                             <ProtectedRoute role="ROLE_MANAGER">
@@ -47,6 +57,14 @@ function App() {
                         element={
                             <ProtectedRoute role="ROLE_MANAGER">
                                 <AdminMovies />
+                            </ProtectedRoute>
+                        }
+                    />
+                    <Route
+                        path="mon-profil"
+                        element={
+                            <ProtectedRoute>
+                                <MyProfile />
                             </ProtectedRoute>
                         }
                     />

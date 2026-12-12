@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { apiCall } from "../api/client";
-import Alert from "../components/ui/Alert";
-import type { Rate, Room } from "../types";
+import { apiCall } from "../../api/client";
+import Alert from "../../components/ui/Alert";
+import type { Rate, Room } from "../../types";
 
 const formatPrice = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 

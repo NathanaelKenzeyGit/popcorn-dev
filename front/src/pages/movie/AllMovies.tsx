@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { apiCall } from "../api/client";
-import Alert from "../components/ui/Alert";
-import MovieCard from "../components/movie/MovieCard";
-import MovieGrid from "../components/movie/MovieGrid";
-import type { Movie } from "../types";
+import { apiCall } from "../../api/client";
+import Alert from "../../components/ui/Alert";
+import MovieCard from "../../components/movie/MovieCard";
+import MovieGrid from "../../components/movie/MovieGrid";
+import type { Movie } from "../../types";
 
 // ! AllMovies : la page « Tous les films »
 function AllMovies() {
