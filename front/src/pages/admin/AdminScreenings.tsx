@@ -77,10 +77,9 @@ function AdminScreenings() {
 
         try {
             const body = JSON.stringify({
+                ...fields,
                 movieId: Number(fields.movieId),
                 roomId: Number(fields.roomId),
-                startsAt: fields.startsAt,
-                version: fields.version,
             });
 
             // ? Envoie la nouvelle séance ; le serveur la valide (champs, chevauchement).
@@ -109,6 +108,7 @@ function AdminScreenings() {
 
     // ! startEditing : remplit le formulaire avec la séance choisie et passe en modification
     function startEditing(screening: Screening) {
+        resetForm();
         setFields({
             movieId: String(screening.movie.id),
             roomId: String(screening.room.id),
@@ -116,8 +116,6 @@ function AdminScreenings() {
             version: screening.version,
         });
         setEditingId(screening.id);
-        setErrors({});
-        setError("");
     }
 
     // ! resetForm : vide le formulaire et revient à l'ajout

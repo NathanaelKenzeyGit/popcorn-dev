@@ -62,11 +62,8 @@ function AdminMovies() {
 
         try {
             const body = JSON.stringify({
-                title: fields.title,
-                synopsis: fields.synopsis,
-                director: fields.director,
+                ...fields,
                 duration: Number(fields.duration),
-                releaseDate: fields.releaseDate,
             });
 
             // ? Envoie le film ; le serveur la valide champ par champ.
@@ -95,6 +92,8 @@ function AdminMovies() {
 
     // ! startEditing : remplit le formulaire avec le film choisi et passe en modification
     function startEditing(movie: Movie) {
+        resetForm();
+
         setFields({
             title: movie.title,
             synopsis: movie.synopsis,
@@ -103,9 +102,6 @@ function AdminMovies() {
             releaseDate: movie.releaseDate,
         });
         setEditingId(movie.id);
-        setErrors({});
-        setError("");
-        setPosterFile(null);
     }
 
     // ! resetForm : vide le formulaire et revient à l'ajout
