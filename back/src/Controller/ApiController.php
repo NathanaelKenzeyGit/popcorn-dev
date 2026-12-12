@@ -41,7 +41,7 @@ abstract class ApiController extends AbstractController
     // ? null est ensuite refusé par les #[Assert] de l'entité (422, avec son message)
     protected function parseDate(string $receivedDate, string $format): ?\DateTimeImmutable
     {
-        // ? ! remet à zéro ce que le format ne donne pas : l'heure pour "Y-m-d", les secondes pour "Y-m-d\TH:i"
+        // ? ! remet à zéro ce que le format ne donne pas : sans lui, une date seule ("Y-m-d") prendrait l'heure actuelle
         $date = \DateTimeImmutable::createFromFormat("!" . $format, $receivedDate);
 
         // ? Texte illisible (false) ou date impossible (30 février glissé au 2 mars) : relue, elle ne redonne pas le texte reçu
