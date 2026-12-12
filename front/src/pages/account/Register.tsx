@@ -7,7 +7,7 @@ import Field from "../../components/ui/Field";
 import type { Registration, RegistrationErrors } from "../../types";
 import { useAuth } from "../../auth/useAuth";
 
-const emptyRegistration: Registration = { email: "", nickname: "", password: "" };
+const emptyRegistration: Registration = { email: "", nickname: "", password: "", passwordConfirmation: "" };
 
 // ! Register : la page de création de compte
 function Register() {
@@ -112,6 +112,20 @@ function Register() {
                         onChange={handleChange}
                         aria-describedby={errors.password ? "password-hint password-error" : "password-hint"}
                         aria-invalid={errors.password ? true : undefined}
+                    />
+                </Field>
+                <Field id="passwordConfirmation" label="Confirmer le mot de passe" error={errors.passwordConfirmation}>
+                    <input
+                        type="password"
+                        name="passwordConfirmation"
+                        id="passwordConfirmation"
+                        className="input"
+                        autoComplete="new-password"
+                        required
+                        value={fields.passwordConfirmation}
+                        onChange={handleChange}
+                        aria-describedby={errors.passwordConfirmation ? "passwordConfirmation-error" : undefined}
+                        aria-invalid={errors.passwordConfirmation ? true : undefined}
                     />
                 </Field>
                 <button type="submit" className="btn btn-primary self-start" disabled={sending}>

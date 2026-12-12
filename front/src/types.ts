@@ -59,10 +59,12 @@ export type Registration = {
     email: string;
     nickname: string;
     password: string;
+    passwordConfirmation: string;
 };
 // ? Les messages du serveur, un par champ en faute (réponse 422)
 export type RegistrationErrors = {
     email?: string;
     nickname?: string;
     password?: string;
+    passwordConfirmation?: string;
 };
