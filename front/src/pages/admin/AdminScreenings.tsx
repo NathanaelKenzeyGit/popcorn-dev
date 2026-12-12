@@ -38,10 +38,12 @@ function AdminScreenings() {
         // ! loadPageData : demande les séances, les films et les salles au serveur
         async function loadPageData() {
             try {
-                // ? Les séances de la semaine, tous les films (même sans séance), les salles
-                const receivedScreenings = await apiCall<Screening[]>("/api/screenings");
-                const receivedMovies = await apiCall<Movie[]>("/api/admin/movies");
-                const receivedRooms = await apiCall<Room[]>("/api/rooms");
+                // ? Les séances de la semaine, tous les films (même sans séance), les salles : les 3 demandes partent en même temps
+                const [receivedScreenings, receivedMovies, receivedRooms] = await Promise.all([
+                    apiCall<Screening[]>("/api/screenings"),
+                    apiCall<Movie[]>("/api/admin/movies"),
+                    apiCall<Room[]>("/api/rooms"),
+                ]);
                 setScreenings(receivedScreenings);
                 setMovies(receivedMovies);
                 setRooms(receivedRooms);

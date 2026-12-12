@@ -19,11 +19,13 @@ function Home() {
 
     // ! useEffect : au montage, charge les films et les salles
     useEffect(() => {
-        // ! loadHome : demande les films puis les salles au serveur
+        // ! loadHome : demande les films et les salles au serveur, en même temps
         async function loadHome() {
             try {
-                const receivedMovies = await apiCall<Movie[]>("/api/movies");
-                const receivedRooms = await apiCall<Room[]>("/api/rooms");
+                const [receivedMovies, receivedRooms] = await Promise.all([
+                    apiCall<Movie[]>("/api/movies"),
+                    apiCall<Room[]>("/api/rooms"),
+                ]);
                 setMovies(receivedMovies);
                 setRooms(receivedRooms);
             } catch {
