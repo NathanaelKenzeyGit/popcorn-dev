@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 import type { User } from "../types";
 
 // ? Ce que tout composant peut savoir sur la personne connectée
-export type Auth = {
+type Auth = {
     user: User | null;
     // ? Vrai tant qu'on ne sait pas encore si quelqu'un est connecté
     loading: boolean;

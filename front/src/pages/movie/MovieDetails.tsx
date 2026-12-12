@@ -68,7 +68,7 @@ function MovieInfo({ id }: { id: string }) {
     if (notFound) {
         return (
             <div className={container}>
-                <title>{"Film introuvable · Popcorn"}</title>
+                <title>Film introuvable · Popcorn</title>
                 <h1 className="page-title">Film introuvable</h1>
                 <p>Ce film n'existe pas ou n'est plus à l'affiche.</p>
                 <Link to="/films" className="btn btn-primary self-start">

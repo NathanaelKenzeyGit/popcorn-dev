@@ -57,7 +57,7 @@ function MyProfile() {
             <h2 className="section-title">Supprimer mon compte</h2>
             {/* ? Le gérant lit pourquoi, le membre voit l'avertissement et le bouton */}
             {isManager ? (
-                <p> Le compte du gérant ne peut pas être supprimé.</p>
+                <p>Le compte du gérant ne peut pas être supprimé.</p>
             ) : (
                 // ? Le fragment regroupe les trois éléments sans ajouter de balise
                 <>

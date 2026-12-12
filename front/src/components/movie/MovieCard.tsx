@@ -41,7 +41,7 @@ function MovieCard({ movie, headingLevel = 3 }: MovieCardProps) {
                     </ul>
                 </div>
 
-                <div className="card-actions ">
+                <div className="card-actions">
                     <Link
                         to={`/films/${movie.id}`}
                         className="btn btn-outline btn-primary"
