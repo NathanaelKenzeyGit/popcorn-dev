@@ -38,31 +38,30 @@ function WishButton({ movieId }: WishButtonProps) {
     async function handleClick() {
         try {
             // ? await : on attend la réponse du serveur avant de changer le cœur
-            if (isWished) {
-                await apiCall(`/api/wishes/${movieId}`, { method: "DELETE" });
-            } else {
-                await apiCall(`/api/wishes/${movieId}`, { method: "POST" });
-            }
+            // ? Même adresse, seule la méthode change : DELETE s'il est en envie, POST sinon
+            await apiCall(`/api/wishes/${movieId}`, { method: isWished ? "DELETE" : "POST" });
+            // ? Le serveur a accepté : le cœur s'inverse
             setIsWished(!isWished);
         } catch {
-            // ? Le cœur ne change pas
+            // ? Le coeur ne change pas
         }
     }
 
+    // ? Pas connecté : un lien vers la connexion à la place du bouton
     if (!user) {
         return (
             <Link to="/connexion" className="btn btn-outline">
                 Se connecter pour l'ajouter à mes envies
             </Link>
         );
-    } else {
-        return (
-            <button type="button" className="btn btn-primary btn-outline" onClick={handleClick} aria-pressed={isWished}>
-                <Heart aria-hidden={true} fill={isWished ? "currentColor" : "none"} />
-                Envie de le voir
-            </button>
-        );
     }
+    // ? Ici, user existe forcément : le return du dessus a déjà fait sortir de la fonction
+    return (
+        <button type="button" className="btn btn-primary btn-outline" onClick={handleClick} aria-pressed={isWished}>
+            <Heart aria-hidden={true} fill={isWished ? "currentColor" : "none"} />
+            Envie de le voir
+        </button>
+    );
 }
 
 export default WishButton;
