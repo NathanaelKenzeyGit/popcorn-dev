@@ -3,7 +3,6 @@ import { Link, useParams } from "react-router";
 import { apiCall, ApiError } from "../../api/client";
 import Alert from "../../components/ui/Alert";
 import VersionBadge from "../../components/movie/VersionBadge";
-import { formatYear } from "../../dates";
 import type { Movie, Screening } from "../../types";
 import WishButton from "../../components/movie/WishButton";
 import Badge from "../../components/ui/Badge";
@@ -113,9 +112,8 @@ function MovieInfo({ id }: { id: string }) {
                     <div className="flex flex-col gap-4">
                         <h1 className="page-title">{movie.title}</h1>
                         <p className="text-base-content/70">
-                            {movie.director} ·{" "}
-                            <time dateTime={movie.releaseDate}>{formatYear.format(new Date(movie.releaseDate))}</time> ·{" "}
-                            {movie.duration} min
+                            {movie.director} · <time dateTime={movie.releaseDate}>{movie.releaseDate.slice(0, 4)}</time>{" "}
+                            · {movie.duration} min
                         </p>
                         <ul className="flex flex-wrap gap-2" aria-label="Genres">
                             {movie.genres.map((genre) => (
