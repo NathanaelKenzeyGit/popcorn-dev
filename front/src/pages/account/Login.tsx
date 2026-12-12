@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { SubmitEvent } from "react";
+import type { SubmitEvent, ChangeEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { apiCall, ApiError } from "../../api/client";
 import Alert from "../../components/ui/Alert";
@@ -18,6 +18,11 @@ function Login() {
     const { refreshUser } = useAuth();
     // ? Pour changer de page après la connexion
     const navigate = useNavigate();
+
+    // ! handleChange : recopie la saisie d'un champ dans fields, à la clé donnée par son name.
+    function handleChange(event: ChangeEvent<HTMLInputElement>) {
+        setFields({ ...fields, [event.target.name]: event.target.value });
+    }
 
     // ! handleSubmit : envoie les identifiants ; si c'est bon, met à jour la personne connectée et revient à l'accueil
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -58,7 +63,7 @@ function Login() {
                         autoComplete="email"
                         required
                         value={fields.email}
-                        onChange={(event) => setFields({ ...fields, email: event.target.value })}
+                        onChange={handleChange}
                     />
                 </Field>
                 <Field id="password" label="Mot de passe">
@@ -70,7 +75,7 @@ function Login() {
                         autoComplete="current-password"
                         required
                         value={fields.password}
-                        onChange={(event) => setFields({ ...fields, password: event.target.value })}
+                        onChange={handleChange}
                     />
                 </Field>
                 <button type="submit" className="btn btn-primary self-start" disabled={sending}>

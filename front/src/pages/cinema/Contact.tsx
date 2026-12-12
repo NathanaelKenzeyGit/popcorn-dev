@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { SubmitEvent } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
 import { apiCall, ApiError } from "../../api/client";
 import Alert from "../../components/ui/Alert";
 import Field from "../../components/ui/Field";
@@ -15,6 +15,11 @@ function Contact() {
     const [sending, setSending] = useState(false);
     const [sent, setSent] = useState(false);
     const [serverError, setServerError] = useState(false);
+
+    // ! handleChange : recopie la saisie d'un champ dans fields, à la clé donnée par son name.
+    function handleChange(event: ChangeEvent<HTMLTextAreaElement | HTMLInputElement | HTMLSelectElement>) {
+        setFields({ ...fields, [event.target.name]: event.target.value });
+    }
 
     // ! handleSubmit : envoie le message au serveur, puis affiche la confirmation ou les erreurs
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -59,7 +64,7 @@ function Contact() {
                                 name="type"
                                 className="select"
                                 value={fields.type}
-                                onChange={(event) => setFields({ ...fields, type: event.target.value })}
+                                onChange={handleChange}
                                 aria-invalid={errors.type ? true : undefined}
                                 aria-describedby={errors.type ? "type-error" : undefined}
                             >
@@ -76,7 +81,7 @@ function Contact() {
                                 autoComplete="name"
                                 required
                                 value={fields.name}
-                                onChange={(event) => setFields({ ...fields, name: event.target.value })}
+                                onChange={handleChange}
                                 aria-invalid={errors.name ? true : undefined}
                                 aria-describedby={errors.name ? "name-error" : undefined}
                             />
@@ -90,7 +95,7 @@ function Contact() {
                                 autoComplete="email"
                                 required
                                 value={fields.email}
-                                onChange={(event) => setFields({ ...fields, email: event.target.value })}
+                                onChange={handleChange}
                                 aria-invalid={errors.email ? true : undefined}
                                 aria-describedby={errors.email ? "email-hint email-error" : "email-hint"}
                             />
@@ -103,7 +108,7 @@ function Contact() {
                                 className="input"
                                 autoComplete="tel"
                                 value={fields.phone}
-                                onChange={(event) => setFields({ ...fields, phone: event.target.value })}
+                                onChange={handleChange}
                                 aria-invalid={errors.phone ? true : undefined}
                                 aria-describedby={errors.phone ? "phone-error" : undefined}
                             />
@@ -116,7 +121,7 @@ function Contact() {
                                 rows={5}
                                 required
                                 value={fields.message}
-                                onChange={(event) => setFields({ ...fields, message: event.target.value })}
+                                onChange={handleChange}
                                 aria-invalid={errors.message ? true : undefined}
                                 aria-describedby={errors.message ? "message-error" : undefined}
                             />
