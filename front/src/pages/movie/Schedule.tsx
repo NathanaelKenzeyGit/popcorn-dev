@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { apiCall } from "../api/client";
-import Alert from "../components/ui/Alert";
-import VersionBadge from "../components/movie/VersionBadge";
-import ScreeningTime from "../components/movie/ScreeningTime";
-import type { Screening } from "../types";
+import { apiCall } from "../../api/client";
+import Alert from "../../components/ui/Alert";
+import VersionBadge from "../../components/movie/VersionBadge";
+import ScreeningTime from "../../components/movie/ScreeningTime";
+import type { Screening } from "../../types";
 
 // ! Schedule : la page « Programmation », les séances de la semaine
 function Schedule() {

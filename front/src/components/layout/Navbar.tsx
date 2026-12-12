@@ -1,7 +1,6 @@
 import { Link, NavLink } from "react-router";
 import { useAuth } from "../../auth/useAuth";
 import { apiCall } from "../../api/client";
-import Badge from "../ui/Badge";
 
 type MenuLink = { path: string; label: string; role?: string };
 
@@ -19,6 +18,10 @@ const links: MenuLink[] = [
 // ! linkClass : marque le lien de la page en cours (NavLink donne isActive)
 function linkClass({ isActive }: { isActive: boolean }) {
     return isActive ? "menu-active" : "";
+}
+function profileClass({ isActive }: { isActive: boolean }) {
+    // ? isActive est vrai quand l'adresse est /mon-profil : bouton plein, sinon bouton à contour
+    return isActive ? "btn btn-primary" : "btn btn-primary btn-outline";
 }
 
 // ! NavLinks : la liste des liens, écrite une seule fois pour le menu ordinateur et le menu mobile
@@ -83,7 +86,13 @@ function Navbar() {
                 {!loading &&
                     (user ? (
                         <>
-                            <Badge variant="primary-outline">{user.nickname}</Badge>
+                            <NavLink
+                                to="/mon-profil"
+                                className={profileClass}
+                                aria-label={`${user.nickname}, mon profil`}
+                            >
+                                {user.nickname}
+                            </NavLink>
                             <button type="button" className="btn btn-ghost" onClick={logoutUser}>
                                 Se déconnecter
                             </button>

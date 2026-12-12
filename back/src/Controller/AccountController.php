@@ -7,6 +7,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -87,6 +88,28 @@ class AccountController extends ApiController
     public function showCurrentUser(#[CurrentUser] User $user): JsonResponse
     {
         return $this->json($this->userToArray($user));
+    }
+
+    // ! deleteCurrentUser : DELETE /api/current-user, supprime le compte de la personne connectée (204)
+    // ? Pas d'id dans l'adresse : #[CurrentUser] donne le compte de la session, personne ne peut viser celui d'un autre
+    #[Route("/api/current-user", methods: ['DELETE'])]
+    #[IsGranted('IS_AUTHENTICATED')]
+    public function deleteCurrentUser(#[CurrentUser] User $user, EntityManagerInterface $entityManager, Security $security): Response
+    {
+        // ? Sans gérant, plus personne ne gère films et séances : refus avant toute suppression (403)
+        if ($this->isGranted('ROLE_MANAGER')) {
+            return $this->json(["error" => "Le compte du gérant ne peut pas être supprimé."], 403);
+        }
+
+        // ? Ses envies partent avec lui : ON DELETE CASCADE sur wish.user_id
+        $entityManager->remove($user);
+        $entityManager->flush();
+        // ? Ferme la session, sinon elle garde un compte qui n'existe plus (500 à la requête suivante)
+        // ? false : pas de jeton CSRF de déconnexion à vérifier, le front n'en envoie pas
+        $security->logout(false);
+
+        // ? 204 n'a pas de corps
+        return new Response(null, 204);
     }
 
     // ! logoutUser : POST /api/logout, la déconnexion, faite par le pare-feu

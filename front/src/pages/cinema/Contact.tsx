@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
-import { apiCall, ApiError } from "../api/client";
-import Alert from "../components/ui/Alert";
-import Field from "../components/ui/Field";
-import type { ContactErrors, ContactMessage } from "../types";
+import { apiCall, ApiError } from "../../api/client";
+import Alert from "../../components/ui/Alert";
+import Field from "../../components/ui/Field";
+import type { ContactErrors, ContactMessage } from "../../types";
 
 const emptyMessage: ContactMessage = { type: "contact", name: "", email: "", phone: "", message: "" };
 
