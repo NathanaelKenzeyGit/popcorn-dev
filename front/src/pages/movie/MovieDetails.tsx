@@ -33,8 +33,6 @@ function MovieInfo({ id }: { id: string }) {
 
     // ! useEffect : charge le film et ses séances, à chaque changement d'id
     useEffect(() => {
-        let ignore = false;
-
         // ! loadMovie : demande le film, puis les séances de la semaine, et garde celles de ce film
         async function loadMovie() {
             try {
@@ -42,13 +40,10 @@ function MovieInfo({ id }: { id: string }) {
                 // ? Les séances des 7 prochains jours, tous films confondus
                 const weekScreenings = await apiCall<Screening[]>("/api/screenings");
 
-                if (ignore) return;
-
                 setMovie(receivedMovie);
                 // ? On garde seulement les séances de ce film
                 setMovieScreenings(weekScreenings.filter((screening) => screening.movie.id === receivedMovie.id));
             } catch (caught) {
-                if (ignore) return;
                 // ? 404 : le film n'existe pas ; le reste : une panne
                 if (caught instanceof ApiError && caught.status === 404) {
                     setNotFound(true);
@@ -59,10 +54,6 @@ function MovieInfo({ id }: { id: string }) {
         }
 
         loadMovie();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
     }, [id]);
 
     if (notFound) {
