@@ -5,7 +5,7 @@ import type { Movie, Room, Screening } from "../../types";
 import VersionBadge from "../../components/movie/VersionBadge";
 import { formatScreening } from "../../dates";
 import Field from "../../components/ui/Field";
-import type { SubmitEvent } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
 import ScreeningTime from "../../components/movie/ScreeningTime";
 
 type ScreeningForm = {
@@ -38,10 +38,12 @@ function AdminScreenings() {
         // ! loadPageData : demande les séances, les films et les salles au serveur
         async function loadPageData() {
             try {
-                // ? Les séances de la semaine, tous les films (même sans séance), les salles
-                const receivedScreenings = await apiCall<Screening[]>("/api/screenings");
-                const receivedMovies = await apiCall<Movie[]>("/api/admin/movies");
-                const receivedRooms = await apiCall<Room[]>("/api/rooms");
+                // ? Les séances de la semaine, tous les films (même sans séance), les salles : les 3 demandes partent en même temps
+                const [receivedScreenings, receivedMovies, receivedRooms] = await Promise.all([
+                    apiCall<Screening[]>("/api/screenings"),
+                    apiCall<Movie[]>("/api/admin/movies"),
+                    apiCall<Room[]>("/api/rooms"),
+                ]);
                 setScreenings(receivedScreenings);
                 setMovies(receivedMovies);
                 setRooms(receivedRooms);
@@ -60,6 +62,12 @@ function AdminScreenings() {
         return <p>Chargement…</p>;
     }
 
+    // ! handleChange : recopie la saisie d'un champ dans fields, à la clé donnée par son name
+    // ? Le name suit la clé de fields (movieId, roomId) ; l'id reste movie et room pour relier les erreurs du serveur
+    function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
+        setFields({ ...fields, [event.target.name]: event.target.value });
+    }
+
     // ! handleSubmit : ajoute la séance (POST) ou enregistre la modification ; le serveur refuse un chevauchement
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -69,10 +77,9 @@ function AdminScreenings() {
 
         try {
             const body = JSON.stringify({
+                ...fields,
                 movieId: Number(fields.movieId),
                 roomId: Number(fields.roomId),
-                startsAt: fields.startsAt,
-                version: fields.version,
             });
 
             // ? Envoie la nouvelle séance ; le serveur la valide (champs, chevauchement).
@@ -85,8 +92,7 @@ function AdminScreenings() {
                 await apiCall(`/api/admin/screenings/${editingId}`, { method: "PUT", body });
             }
 
-            setFields(emptyScreening);
-            setEditingId(null);
+            resetForm();
             setReloadCount(reloadCount + 1);
         } catch (caught) {
             // ? 422 : un message par champ fautif ; le reste : une panne
@@ -102,6 +108,7 @@ function AdminScreenings() {
 
     // ! startEditing : remplit le formulaire avec la séance choisie et passe en modification
     function startEditing(screening: Screening) {
+        resetForm();
         setFields({
             movieId: String(screening.movie.id),
             roomId: String(screening.room.id),
@@ -109,12 +116,10 @@ function AdminScreenings() {
             version: screening.version,
         });
         setEditingId(screening.id);
-        setErrors({});
-        setError("");
     }
 
-    // ! cancelEditing : vide le formulaire et revient à l'ajout
-    function cancelEditing() {
+    // ! resetForm : vide le formulaire et revient à l'ajout
+    function resetForm() {
         setFields(emptyScreening);
         setEditingId(null);
         setErrors({});
@@ -131,7 +136,7 @@ function AdminScreenings() {
         try {
             await apiCall(`/api/admin/screenings/${screening.id}`, { method: "DELETE" });
             if (editingId === screening.id) {
-                cancelEditing();
+                resetForm();
             }
         } catch {
             setError("La suppression a échoué. Réessayez plus tard.");
@@ -148,12 +153,7 @@ function AdminScreenings() {
                 {error && <Alert type="error">{error}</Alert>}
                 <h2 className="section-title">{editingId === null ? "Ajouter une séance" : "Modifier la séance"}</h2>
                 <Field id="movie" label="Film" error={errors.movie}>
-                    <select
-                        className="select"
-                        id="movie"
-                        value={fields.movieId}
-                        onChange={(event) => setFields({ ...fields, movieId: event.target.value })}
-                    >
+                    <select className="select" id="movie" name="movieId" value={fields.movieId} onChange={handleChange}>
                         <option value="">Choisir un film</option>
                         {movies.map((movie) => (
                             <option key={movie.id} value={movie.id}>
@@ -163,12 +163,7 @@ function AdminScreenings() {
                     </select>
                 </Field>
                 <Field id="room" label="Salle" error={errors.room}>
-                    <select
-                        className="select"
-                        id="room"
-                        value={fields.roomId}
-                        onChange={(event) => setFields({ ...fields, roomId: event.target.value })}
-                    >
+                    <select className="select" id="room" name="roomId" value={fields.roomId} onChange={handleChange}>
                         <option value="">Choisir une salle</option>
                         {rooms.map((room) => (
                             <option key={room.id} value={room.id}>
@@ -182,16 +177,18 @@ function AdminScreenings() {
                         type="datetime-local"
                         id="startsAt"
                         className="input"
+                        name="startsAt"
                         value={fields.startsAt}
-                        onChange={(event) => setFields({ ...fields, startsAt: event.target.value })}
+                        onChange={handleChange}
                     />
                 </Field>
                 <Field id="version" label="Version" error={errors.version}>
                     <select
                         className="select"
                         id="version"
+                        name="version"
                         value={fields.version}
-                        onChange={(event) => setFields({ ...fields, version: event.target.value })}
+                        onChange={handleChange}
                     >
                         <option value="VF">VF</option>
                         <option value="VOSTFR">VOSTFR</option>
@@ -205,7 +202,7 @@ function AdminScreenings() {
                     {/* ? && : « Annuler » n'existe qu'en mode Modification */}
                     {/* ? type="button" : sinon le clic soumettrait le formulaire et enregistrerait */}
                     {editingId !== null && (
-                        <button type="button" className="btn btn-ghost" onClick={cancelEditing}>
+                        <button type="button" className="btn btn-ghost" onClick={resetForm}>
                             Annuler
                         </button>
                     )}

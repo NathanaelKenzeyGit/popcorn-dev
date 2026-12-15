@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import type { Movie } from "../../types";
 import Alert from "../../components/ui/Alert";
 import { apiCall, ApiError } from "../../api/client";
-import type { SubmitEvent } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
 import Field from "../../components/ui/Field";
 import Badge from "../../components/ui/Badge";
 
@@ -48,6 +48,11 @@ function AdminMovies() {
         // ? Tableau de dépendances : au premier affichage, puis à chaque changement de reloadCount
     }, [reloadCount]);
 
+    // ! handleChange : recopie la saisie d'un champ dans fields, à la clé donnée par son name.
+    function handleChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+        setFields({ ...fields, [event.target.name]: event.target.value });
+    }
+
     // ! handleSubmit : ajoute le film (POST) ou enregistre la modification (PUT)
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -57,11 +62,8 @@ function AdminMovies() {
 
         try {
             const body = JSON.stringify({
-                title: fields.title,
-                synopsis: fields.synopsis,
-                director: fields.director,
+                ...fields,
                 duration: Number(fields.duration),
-                releaseDate: fields.releaseDate,
             });
 
             // ? Envoie le film ; le serveur la valide champ par champ.
@@ -74,8 +76,7 @@ function AdminMovies() {
                 await apiCall(`/api/admin/movies/${editingId}`, { method: "PUT", body });
             }
 
-            setFields(emptyMovie);
-            setEditingId(null);
+            resetForm();
             setReloadCount(reloadCount + 1);
         } catch (caught) {
             // ? 422 : un message par champ fautif ; le reste : une panne
@@ -91,6 +92,8 @@ function AdminMovies() {
 
     // ! startEditing : remplit le formulaire avec le film choisi et passe en modification
     function startEditing(movie: Movie) {
+        resetForm();
+
         setFields({
             title: movie.title,
             synopsis: movie.synopsis,
@@ -99,13 +102,10 @@ function AdminMovies() {
             releaseDate: movie.releaseDate,
         });
         setEditingId(movie.id);
-        setErrors({});
-        setError("");
-        setPosterFile(null);
     }
 
-    // ! cancelEditing : vide le formulaire et revient à l'ajout
-    function cancelEditing() {
+    // ! resetForm : vide le formulaire et revient à l'ajout
+    function resetForm() {
         setFields(emptyMovie);
         setEditingId(null);
         setErrors({});
@@ -127,7 +127,7 @@ function AdminMovies() {
         try {
             await apiCall(`/api/admin/movies/${movie.id}`, { method: "DELETE" });
             if (editingId === movie.id) {
-                cancelEditing();
+                resetForm();
             }
         } catch (caught) {
             if (caught instanceof ApiError && caught.status === 409) {
@@ -178,9 +178,10 @@ function AdminMovies() {
                     <input
                         type="text"
                         id="title"
+                        name="title"
                         className="input"
                         value={fields.title}
-                        onChange={(event) => setFields({ ...fields, title: event.target.value })}
+                        onChange={handleChange}
                     />
                 </Field>
                 {/* ? Réalisateur : même forme, seule la clé change */}
@@ -188,9 +189,10 @@ function AdminMovies() {
                     <input
                         type="text"
                         id="director"
+                        name="director"
                         className="input"
                         value={fields.director}
-                        onChange={(event) => setFields({ ...fields, director: event.target.value })}
+                        onChange={handleChange}
                     />
                 </Field>
                 {/* ? Durée : type="number" donne le clavier numérique, mais la valeur reste du texte (Number() à l'envoi) */}
@@ -198,9 +200,10 @@ function AdminMovies() {
                     <input
                         type="number"
                         id="duration"
+                        name="duration"
                         className="input"
                         value={fields.duration}
-                        onChange={(event) => setFields({ ...fields, duration: event.target.value })}
+                        onChange={handleChange}
                     />
                 </Field>
                 {/* ? Sortie : type="date" affiche un calendrier et rend "AAAA-MM-JJ", le format attendu par le serveur */}
@@ -208,9 +211,10 @@ function AdminMovies() {
                     <input
                         type="date"
                         id="releaseDate"
+                        name="releaseDate"
                         className="input"
                         value={fields.releaseDate}
-                        onChange={(event) => setFields({ ...fields, releaseDate: event.target.value })}
+                        onChange={handleChange}
                     />
                 </Field>
                 {/* ? Synopsis : textarea pour un texte long ; elle se ferme seule, c'est value qui porte le texte */}
@@ -218,9 +222,10 @@ function AdminMovies() {
                     <textarea
                         id="synopsis"
                         className="textarea"
+                        name="synopsis"
                         rows={4}
                         value={fields.synopsis}
-                        onChange={(event) => setFields({ ...fields, synopsis: event.target.value })}
+                        onChange={handleChange}
                     />
                 </Field>
                 {editingId !== null && (
@@ -252,7 +257,7 @@ function AdminMovies() {
                     {/* ? && : « Annuler » n'existe qu'en mode Modification */}
                     {/* ? type="button" : sinon le clic soumettrait le formulaire et enregistrerait */}
                     {editingId !== null && (
-                        <button type="button" className="btn btn-ghost" onClick={cancelEditing}>
+                        <button type="button" className="btn btn-ghost" onClick={resetForm}>
                             Annuler
                         </button>
                     )}

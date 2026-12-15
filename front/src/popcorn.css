@@ -148,9 +148,8 @@
             --btn-bg: var(--color-base-200);
             --btn-border: transparent;
         }
-        /* Les deux façons de désactiver : l'attribut disabled d'un <button>,
-       et aria-disabled="true" sur un lien. */
-        .btn:is(:disabled, [aria-disabled="true"]) {
+        /* Bouton désactivé (attribut disabled) : couleurs du thème. */
+        .btn:disabled {
             background: var(--color-base-200);
             color: var(--color-disabled);
             border-color: var(--color-base-300);
@@ -167,10 +166,6 @@
         }
         :is(.input, .select, .textarea) {
             --input-color: var(--color-border);
-        }
-        :is(.input, .textarea)::placeholder {
-            color: var(--color-muted);
-            opacity: 1;
         }
         :is(.input, .select, .textarea):is(:focus, :focus-within) {
             outline: 2px solid var(--color-primary);
@@ -196,9 +191,6 @@
         .alert {
             font-size: 0.875rem;
             align-items: start;
-        }
-        .alert b {
-            display: block;
         }
 
         /* --- Carte de film ----------------------------------------------- */

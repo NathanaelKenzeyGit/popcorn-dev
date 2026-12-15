@@ -35,4 +35,20 @@ abstract class ApiController extends AbstractController
     {
         return $this->json(["error" => $message], 404);
     }
+
+    // ! parseDate : lit une date reçue en texte dans le JSON, ou rend null si elle est illisible ou impossible
+    // ? JSON n'a pas de type date : elle arrive en texte, "2026-12-17" ou "2026-12-05T20:30"
+    // ? null est ensuite refusé par les #[Assert] de l'entité (422, avec son message)
+    protected function parseDate(string $receivedDate, string $format): ?\DateTimeImmutable
+    {
+        // ? ! remet à zéro ce que le format ne donne pas : sans lui, une date seule ("Y-m-d") prendrait l'heure actuelle
+        $date = \DateTimeImmutable::createFromFormat("!" . $format, $receivedDate);
+
+        // ? Texte illisible (false) ou date impossible (30 février glissé au 2 mars) : relue, elle ne redonne pas le texte reçu
+        if ($date === false || $date->format($format) !== $receivedDate) {
+            return null;
+        }
+
+        return $date;
+    }
 }

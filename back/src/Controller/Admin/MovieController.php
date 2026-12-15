@@ -176,15 +176,8 @@ class MovieController extends ApiController
         // ? Assert\Range de Movie refuse hors de 30 à 600 (0 si le champ manque)
         $movie->setDuration($payload->getInt("duration"));
 
-        // ? JSON n'a pas de type date : elle arrive en texte, "2026-12-17"
-        $text = $payload->getString("releaseDate");
-        // ? ! met l'heure à 00:00:00 ; date seule, sans heure
-        $releaseDate = \DateTimeImmutable::createFromFormat("!Y-m-d", $text);
-        // ? Texte illisible (false) ou date impossible (30 février) : relue, elle ne redonne pas le texte reçu
-        if ($releaseDate === false || $releaseDate->format("Y-m-d") !== $text) {
-            $releaseDate = null;
-        }
-        $movie->setReleaseDate($releaseDate);
+        // ? La date arrive en texte, "2026-12-17" : parseDate (ApiController) la lit, ou rend null
+        $movie->setReleaseDate($this->parseDate($payload->getString("releaseDate"), "Y-m-d"));
     }
 
     // ! listMovies : GET /api/admin/movies, tous les films pour l'espace du gérant

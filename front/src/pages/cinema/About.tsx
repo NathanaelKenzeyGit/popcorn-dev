@@ -56,7 +56,7 @@ function About() {
                 link="/programmation"
                 linkLabel="Voir la programmation"
                 video="/projecteur.webm"
-            ></PageHero>
+            />
             {error ? (
                 <Alert type="error">Les chiffres du cinéma n'ont pas pu être chargés.</Alert>
             ) : (

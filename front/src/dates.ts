@@ -6,8 +6,3 @@ export const formatScreening = new Intl.DateTimeFormat("fr-FR", {
     minute: "2-digit",
     timeZone: "Europe/Paris",
 });
-
-export const formatYear = new Intl.DateTimeFormat("fr-FR", {
-    year: "numeric",
-    timeZone: "UTC",
-});

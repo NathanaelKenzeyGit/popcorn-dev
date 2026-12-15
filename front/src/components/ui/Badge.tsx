@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 // ? Les seules variantes possibles : une faute de frappe est refusée par TypeScript
-type BadgeVariant = "outline" | "secondary" | "primary-outline" | "dash";
+type BadgeVariant = "outline" | "secondary" | "dash";
 
 type BadgeProps = {
     variant: BadgeVariant;
@@ -14,7 +14,6 @@ type BadgeProps = {
 const badgeClass = {
     outline: "badge-outline",
     secondary: "badge-secondary",
-    "primary-outline": "badge-primary badge-outline",
     dash: "badge-dash",
 };
 

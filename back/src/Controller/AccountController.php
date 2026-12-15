@@ -51,6 +51,11 @@ class AccountController extends ApiController
         $violations->addAll(
             $validator->startContext()->atPath('password')->validate($password, $passwordRules)->getViolations()
         );
+        // ? La confirmation doit être identique (===) au mot de passe : IdenticalTo compare sans conversion de type
+        // ? atPath("passwordConfirmation") range l'erreur sous le 2e champ, addAll l'ajoute à la même liste
+        $violations->addAll(
+            $validator->startContext()->atPath("passwordConfirmation")->validate($payload->getString("passwordConfirmation"), new Assert\IdenticalTo(value: $password, message: "Les deux mots de passe ne correspondent pas."))->getViolations()
+        );
 
         // ? Une seule liste : ApiController la transforme en réponse 422
         $rejection = $this->rejectIfEntityInvalid($violations);

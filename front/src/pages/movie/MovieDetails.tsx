@@ -3,7 +3,6 @@ import { Link, useParams } from "react-router";
 import { apiCall, ApiError } from "../../api/client";
 import Alert from "../../components/ui/Alert";
 import VersionBadge from "../../components/movie/VersionBadge";
-import { formatYear } from "../../dates";
 import type { Movie, Screening } from "../../types";
 import WishButton from "../../components/movie/WishButton";
 import Badge from "../../components/ui/Badge";
@@ -34,8 +33,6 @@ function MovieInfo({ id }: { id: string }) {
 
     // ! useEffect : charge le film et ses séances, à chaque changement d'id
     useEffect(() => {
-        let ignore = false;
-
         // ! loadMovie : demande le film, puis les séances de la semaine, et garde celles de ce film
         async function loadMovie() {
             try {
@@ -43,13 +40,10 @@ function MovieInfo({ id }: { id: string }) {
                 // ? Les séances des 7 prochains jours, tous films confondus
                 const weekScreenings = await apiCall<Screening[]>("/api/screenings");
 
-                if (ignore) return;
-
                 setMovie(receivedMovie);
                 // ? On garde seulement les séances de ce film
                 setMovieScreenings(weekScreenings.filter((screening) => screening.movie.id === receivedMovie.id));
             } catch (caught) {
-                if (ignore) return;
                 // ? 404 : le film n'existe pas ; le reste : une panne
                 if (caught instanceof ApiError && caught.status === 404) {
                     setNotFound(true);
@@ -60,16 +54,12 @@ function MovieInfo({ id }: { id: string }) {
         }
 
         loadMovie();
-        // ? Nettoyage : une réponse arrivée trop tard ne remplace plus rien
-        return () => {
-            ignore = true;
-        };
     }, [id]);
 
     if (notFound) {
         return (
             <div className={container}>
-                <title>{"Film introuvable · Popcorn"}</title>
+                <title>Film introuvable · Popcorn</title>
                 <h1 className="page-title">Film introuvable</h1>
                 <p>Ce film n'existe pas ou n'est plus à l'affiche.</p>
                 <Link to="/films" className="btn btn-primary self-start">
@@ -113,9 +103,8 @@ function MovieInfo({ id }: { id: string }) {
                     <div className="flex flex-col gap-4">
                         <h1 className="page-title">{movie.title}</h1>
                         <p className="text-base-content/70">
-                            {movie.director} ·{" "}
-                            <time dateTime={movie.releaseDate}>{formatYear.format(new Date(movie.releaseDate))}</time> ·{" "}
-                            {movie.duration} min
+                            {movie.director} · <time dateTime={movie.releaseDate}>{movie.releaseDate.slice(0, 4)}</time>{" "}
+                            · {movie.duration} min
                         </p>
                         <ul className="flex flex-wrap gap-2" aria-label="Genres">
                             {movie.genres.map((genre) => (

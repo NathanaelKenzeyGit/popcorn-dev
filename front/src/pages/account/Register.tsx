@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { SubmitEvent } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { apiCall, ApiError } from "../../api/client";
 import Alert from "../../components/ui/Alert";
@@ -7,22 +7,32 @@ import Field from "../../components/ui/Field";
 import type { Registration, RegistrationErrors } from "../../types";
 import { useAuth } from "../../auth/useAuth";
 
-const emptyRegistration: Registration = { email: "", nickname: "", password: "" };
+const emptyRegistration: Registration = { email: "", nickname: "", password: "", passwordConfirmation: "" };
 
 // ! Register : la page de création de compte
 function Register() {
     // ? Ce que la personne tape dans le formulaire
     const [fields, setFields] = useState<Registration>(emptyRegistration);
+
     // ? Un message par champ, renvoyé par le serveur (422)
     const [errors, setErrors] = useState<RegistrationErrors>({});
+
     // ? Le message général, quand le serveur ne répond pas
     const [error, setError] = useState("");
+
     // ? Vrai pendant l'envoi : le bouton se désactive, pas de double compte
     const [sending, setSending] = useState(false);
+
     // ? Pour mettre à jour la personne connectée dans tout le site après l'inscription
     const { refreshUser } = useAuth();
+
     // ? Pour changer de page après l'inscription
     const navigate = useNavigate();
+
+    // ! handleChange : recopie la saisie d'un champ dans fields, à la clé donnée par son name.
+    function handleChange(event: ChangeEvent<HTMLInputElement>) {
+        setFields({ ...fields, [event.target.name]: event.target.value });
+    }
 
     // ! handleSubmit : envoi du formulaire : le serveur crée le compte et ouvre la session
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -66,7 +76,7 @@ function Register() {
                         autoComplete="email"
                         required
                         value={fields.email}
-                        onChange={(event) => setFields({ ...fields, email: event.target.value })}
+                        onChange={handleChange}
                         aria-invalid={errors.email ? true : undefined}
                         aria-describedby={errors.email ? "email-error" : undefined}
                     />
@@ -80,7 +90,7 @@ function Register() {
                         autoComplete="nickname"
                         required
                         value={fields.nickname}
-                        onChange={(event) => setFields({ ...fields, nickname: event.target.value })}
+                        onChange={handleChange}
                         aria-invalid={errors.nickname ? true : undefined}
                         aria-describedby={errors.nickname ? "nickname-error" : undefined}
                     />
@@ -99,9 +109,23 @@ function Register() {
                         autoComplete="new-password"
                         required
                         value={fields.password}
-                        onChange={(event) => setFields({ ...fields, password: event.target.value })}
+                        onChange={handleChange}
                         aria-describedby={errors.password ? "password-hint password-error" : "password-hint"}
                         aria-invalid={errors.password ? true : undefined}
+                    />
+                </Field>
+                <Field id="passwordConfirmation" label="Confirmer le mot de passe" error={errors.passwordConfirmation}>
+                    <input
+                        type="password"
+                        name="passwordConfirmation"
+                        id="passwordConfirmation"
+                        className="input"
+                        autoComplete="new-password"
+                        required
+                        value={fields.passwordConfirmation}
+                        onChange={handleChange}
+                        aria-describedby={errors.passwordConfirmation ? "passwordConfirmation-error" : undefined}
+                        aria-invalid={errors.passwordConfirmation ? true : undefined}
                     />
                 </Field>
                 <button type="submit" className="btn btn-primary self-start" disabled={sending}>

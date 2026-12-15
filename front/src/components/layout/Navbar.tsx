@@ -59,13 +59,10 @@ function Navbar() {
             <div className="navbar-start">
                 {/* ? Une <nav> aussi sur petit écran : une seule des deux est visible, elles portent le même nom */}
                 <nav className="dropdown xl:hidden" aria-label="Navigation principale">
-                    <div tabIndex={0} role="button" className="btn btn-accent" aria-label="Ouvrir le menu">
+                    <button className="btn btn-accent" aria-label="Ouvrir le menu">
                         Menu
-                    </div>
-                    <ul
-                        tabIndex={-1}
-                        className="menu dropdown-content bg-base-200 rounded-box z-1 mt-3 w-max p-2 shadow"
-                    >
+                    </button>
+                    <ul className="menu dropdown-content bg-base-200 rounded-box z-1 mt-3 w-max p-2 shadow">
                         <NavLinks roles={roles} />
                     </ul>
                 </nav>

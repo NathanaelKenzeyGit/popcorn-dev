@@ -113,15 +113,8 @@ class ScreeningController extends ApiController
     // ? Une valeur absente ou illisible devient null : ce sont les #[Assert] de Screening qui la refusent (422)
     private function fillScreeningFromData(Screening $screening, InputBag $payload): void
     {
-        // ? JSON n'a pas de type date : elle arrive en texte, "2026-12-05T20:30"
-        $text = $payload->getString("startsAt");
-        // ? ! remet les secondes à zéro ; \T est la lettre T entre la date et l'heure
-        $startsAt = \DateTimeImmutable::createFromFormat("!Y-m-d\TH:i", $text);
-        // ? Texte illisible (false) ou date impossible (30 février glissé au 2 mars) : relue, elle ne redonne pas le texte reçu
-        if ($startsAt === false || $startsAt->format("Y-m-d\TH:i") !== $text) {
-            $startsAt = null;
-        }
-        $screening->setStartsAt($startsAt);
+        // ? Date et heure en texte, "2026-12-05T20:30" (\T : la lettre T entre les deux) : parseDate (ApiController) la lit, ou rend null
+        $screening->setStartsAt($this->parseDate($payload->getString("startsAt"), "Y-m-d\TH:i"));
 
         // ? "VF" ou "VOSTFR" ; tout autre texte est refusé par Assert\Choice
         $screening->setVersion($payload->getString("version"));

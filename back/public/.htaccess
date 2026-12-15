@@ -8,7 +8,7 @@ RewriteRule ^ - [L]
 
 # 2. Ce qui commence par api : Symfony
 
-RewriteRule ^api index.php [L]
+RewriteRule ^api/ index.php [L]
 
 # 3. Tout le reste : React
 

@@ -23,11 +23,13 @@ function PracticalInfo() {
 
     // ! useEffect : au montage, charge les tarifs et les salles
     useEffect(() => {
-        // ! loadInfo : demande les tarifs puis les salles au serveur
+        // ! loadInfo : demande les tarifs et les salles au serveur, en même temps
         async function loadInfo() {
             try {
-                const receivedRates = await apiCall<Rate[]>("/api/rates");
-                const receivedRooms = await apiCall<Room[]>("/api/rooms");
+                const [receivedRates, receivedRooms] = await Promise.all([
+                    apiCall<Rate[]>("/api/rates"),
+                    apiCall<Room[]>("/api/rooms"),
+                ]);
                 setRates(receivedRates);
                 setRooms(receivedRooms);
             } catch {
