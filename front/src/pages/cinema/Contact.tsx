@@ -126,7 +126,7 @@ function Contact() {
                                 aria-describedby={errors.message ? "message-error" : undefined}
                             />
                         </Field>
-                        <button type="submit" className="btn btn-primary self-start" disabled={sending}>
+                        <button type="submit" className="btn btn-primary" disabled={sending}>
                             {sending ? "Envoi…" : "Envoyer"}
                         </button>
                     </form>
